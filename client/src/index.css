@@ -1,39 +1,492 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================
+   PREVENTA — GLOBAL LIGHT DESIGN SYSTEM
+   ========================================== */
+
 :root {
-  --navy-dark: #0a192f;
-  --navy-medium: #112240;
-  --navy-light: #233554;
-  --ice-blue: #e0f7fa;
-  --cyan-accent: #00bcd4;
-  --orange-risk: #ff9800;
-  --red-critical: #f44336;
-  --green-low: #4caf50;
-  --yellow-moderate: #ffc107;
+  --bg-app: #EAF2F7;
+  --bg-content: #F1F6F9;
+  --bg-secondary: #E9F2F9;
+  --bg-pearl: #F7FAFC;
+
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-hover: #EDF5F8;
+  --surface-selected: #E0EFF1;
+  --surface-input: #FFFFFF;
+
+  --teal-primary: #087F83;
+  --teal-deep: #06666B;
+  --teal-bright: #13A6A2;
+  --teal-aqua: #39C6BE;
+  --teal-pale: #DDEAF7;
+  --teal-mist: #E9F6F4;
+
+  --text-primary: #19343B;
+  --text-secondary: #526A78;
+  --text-muted: #7D909B;
+
+  --border: #D8E4EC;
+  --border-strong: #C5D6E2;
+  --border-divider: #EBF3F9;
+
+  --sidebar-width: 250px;
+  --topbar-height: 72px;
+}
+
+/* ==========================================
+   GLOBAL RESET
+   ========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-gray-900 text-gray-100 font-sans;
-  background: radial-gradient(circle at center, var(--navy-medium) 0%, var(--navy-dark) 100%);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(
+    180deg,
+    #EAF2F7 0%,
+    #F1F6F9 100%
+  );
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow-x: hidden;
 }
 
-/* Custom scrollbar */
+#root {
+  min-height: 100vh;
+  background: var(--bg-app);
+}
+
+/* ==========================================
+   GLOBAL SURFACES
+   ========================================== */
+
+.card-base {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(25, 52, 59, 0.06);
+  padding: 20px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card-base:hover {
+  box-shadow: 0 8px 24px rgba(25, 52, 59, 0.09);
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--teal-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--teal-deep);
+}
+
+.btn-secondary {
+  background: var(--teal-mist);
+  color: var(--teal-primary);
+  border: 1px solid #B7DEDA;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: var(--teal-primary);
+  border: 1px solid var(--teal-primary);
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-hover);
+  color: var(--teal-primary);
+}
+
+/* ==========================================
+   INPUTS
+   ========================================== */
+
+.input-base {
+  width: 100%;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.input-base:focus {
+  border-color: var(--teal-primary);
+  box-shadow: 0 0 0 3px rgba(8, 127, 131, 0.12);
+}
+
+input,
+select,
+textarea {
+  color: var(--text-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* ==========================================
+   EMERGENCY SEVERITY
+   ========================================== */
+
+.badge-critical {
+  background: #FCE8E8;
+  color: #C62828;
+}
+
+.badge-high {
+  background: #FFF0E5;
+  color: #D95D20;
+}
+
+.badge-moderate {
+  background: #FFF5D9;
+  color: #9A6700;
+}
+
+.badge-low {
+  background: #E5F5EC;
+  color: #237A4B;
+}
+
+.badge-unknown {
+  background: #EDF1F2;
+  color: #60777B;
+}
+
+/* ==========================================
+   CHARTS
+   ========================================== */
+
+.recharts-default-tooltip {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(25, 52, 59, 0.12) !important;
+}
+
+.recharts-tooltip-label {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+
+.recharts-tooltip-item {
+  color: var(--text-secondary) !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: var(--border) !important;
+}
+
+/* ==========================================
+   MAPS
+   ========================================== */
+
+.leaflet-container {
+  font-family: 'Inter', sans-serif;
+  border-radius: 12px;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #FFFFFF;
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.leaflet-popup-content {
+  color: var(--text-primary);
+}
+
+.leaflet-control-zoom a {
+  background: #FFFFFF !important;
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================
+   PREVENTA GLOBAL NAVIGATION
+   ========================================== */
+
+aside,
+header {
+  border-color: var(--border);
+}
+
+nav {
+  color: var(--text-primary);
+}
+
+/* ==========================================
+   LEGACY DARK THEME REMOVAL
+   ========================================== */
+
+/*
+  Older pages still use:
+  bg-navy-light/50
+  bg-navy-dark/80
+  bg-navy-dark/30
+  backdrop-blur-md
+
+  These classes created the grey translucent
+  surfaces visible on Emergency Shelters.
+*/
+
+[class*="bg-navy-light"],
+[class*="bg-navy-dark"],
+[class*="bg-navy-medium"] {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 8px rgba(25, 52, 59, 0.055) !important;
+}
+
+[class*="border-navy-medium"],
+[class*="border-navy-light"] {
+  border-color: #D8E4EC !important;
+}
+
+/* Correct text inside former dark cards */
+
+[class*="bg-navy-light"] [class*="text-white"],
+[class*="bg-navy-dark"] [class*="text-white"],
+[class*="bg-navy-medium"] [class*="text-white"] {
+  color: #19343B !important;
+}
+
+[class*="bg-navy-light"] [class*="text-gray-300"],
+[class*="bg-navy-dark"] [class*="text-gray-300"],
+[class*="bg-navy-medium"] [class*="text-gray-300"] {
+  color: #526A78 !important;
+}
+
+[class*="bg-navy-light"] [class*="text-gray-400"],
+[class*="bg-navy-dark"] [class*="text-gray-400"],
+[class*="bg-navy-medium"] [class*="text-gray-400"] {
+  color: #718691 !important;
+}
+
+[class*="bg-navy-light"] [class*="text-gray-500"],
+[class*="bg-navy-dark"] [class*="text-gray-500"],
+[class*="bg-navy-medium"] [class*="text-gray-500"] {
+  color: #82969A !important;
+}
+
+/* Legacy page headings */
+
+h1.text-white,
+h2.text-white,
+h3.text-white,
+h4.text-white {
+  color: #19343B !important;
+}
+
+/* ==========================================
+   LEGACY DARK INPUTS
+   ========================================== */
+
+select[class*="bg-navy"],
+input[class*="bg-navy"],
+textarea[class*="bg-navy"] {
+  background: #FFFFFF !important;
+  color: #19343B !important;
+  border-color: #D8E4EC !important;
+}
+
+select[class*="bg-navy"] option {
+  background: #FFFFFF;
+  color: #19343B;
+}
+
+/* ==========================================
+   STATUS BADGES
+   ========================================== */
+
+[class*="bg-green-900"],
+[class*="bg-emerald-900"] {
+  background: #E5F5EC !important;
+  border-color: #C9E9D4 !important;
+}
+
+[class*="text-green-400"],
+[class*="text-emerald-400"] {
+  color: #168C63 !important;
+}
+
+[class*="bg-yellow-900"] {
+  background: #FFF5D9 !important;
+  border-color: #F1D99B !important;
+}
+
+[class*="text-yellow-400"] {
+  color: #9A6700 !important;
+}
+
+[class*="bg-cyan-900"] {
+  background: #E9F6F4 !important;
+  border-color: #B7DEDA !important;
+}
+
+[class*="text-cyan-accent"] {
+  color: #087F83 !important;
+}
+
+/* ==========================================
+   EMERGENCY SHELTER PAGE OVERRIDES
+   ========================================== */
+
+/* Ensure any remaining translucent cards are opaque */
+
+[class*="bg-slate-800"],
+[class*="bg-slate-900"],
+[class*="bg-gray-700"],
+[class*="bg-gray-800"],
+[class*="bg-gray-900"] {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Dark headings on light page backgrounds */
+
+h1.text-white,
+h2.text-white,
+h3.text-white,
+p.text-white {
+  color: #19343B !important;
+}
+
+/* Clear typography on light panels */
+
+[class*="bg-slate-800"] [class*="text-gray-300"],
+[class*="bg-slate-900"] [class*="text-gray-300"],
+[class*="bg-gray-800"] [class*="text-gray-300"] {
+  color: #526A78 !important;
+}
+
+/* Card backgrounds */
+
+[class*="bg-slate-800"] [class*="bg-slate-700"],
+[class*="bg-gray-800"] [class*="bg-gray-700"] {
+  background: #F7FAFC !important;
+}
+
+/* ==========================================
+   REMOVE DECORATIVE CLOUD BACKGROUNDS
+   ========================================== */
+
+.background-layer,
+.cloud-background,
+.weather-background,
+.rain-overlay,
+.cloud-overlay,
+.weather-effect {
+  display: none !important;
+}
+
+/* ==========================================
+   SCROLLBAR
+   ========================================== */
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--navy-dark);
+  background: #E9F2F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--navy-light);
+  background: #C5D6E2;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--cyan-accent);
+  background: var(--teal-primary);
+}
+
+/* ==========================================
+   MOTION
+   ========================================== */
+
+button,
+a,
+.card-base {
+  transition-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

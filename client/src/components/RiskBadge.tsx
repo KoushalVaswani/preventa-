@@ -1,3 +1,4 @@
+
 import React from 'react'
 
 interface RiskBadgeProps {
@@ -6,42 +7,74 @@ interface RiskBadgeProps {
   showLabel?: boolean
 }
 
-const RiskBadge: React.FC<RiskBadgeProps> = ({ score, size = 'md', showLabel = true }) => {
-  const getRiskLevel = (s: number) => {
-    if (s <= 25) return { label: 'Low', color: 'bg-green-500', text: 'text-green-100' }
-    if (s <= 50) return { label: 'Moderate', color: 'bg-yellow-500', text: 'text-yellow-100' }
-    if (s <= 75) return { label: 'High', color: 'bg-orange-500', text: 'text-orange-100' }
-    return { label: 'Critical', color: 'bg-red-500', text: 'text-red-100' }
+const getRiskLevel = (score: number) => {
+  if (score >= 76) {
+    return {
+      label: 'Critical',
+      background: '#FCE8E8',
+      color: '#A71D1D',
+      border: '#F3C4C4',
+    }
   }
 
-  const { label, color, text } = getRiskLevel(score)
+  if (score >= 51) {
+    return {
+      label: 'High',
+      background: '#FFF0E5',
+      color: '#A94716',
+      border: '#F1D0B9',
+    }
+  }
+
+  if (score >= 26) {
+    return {
+      label: 'Moderate',
+      background: '#FFF5D9',
+      color: '#805700',
+      border: '#EBDDAA',
+    }
+  }
+
+  return {
+    label: 'Low',
+    background: '#E5F5EC',
+    color: '#237A4B',
+    border: '#BFE3CD',
+  }
+}
+
+const RiskBadge: React.FC<RiskBadgeProps> = ({
+  score,
+  size = 'md',
+  showLabel = true,
+}) => {
+  const safeScore = Math.min(Math.max(Number(score) || 0, 0), 100)
+  const risk = getRiskLevel(safeScore)
 
   const sizeClasses = {
-    sm: 'text-xs py-1 px-2 rounded-full',
-    md: 'text-sm py-1.5 px-3 rounded-full',
-    lg: 'text-base py-2 px-4 rounded-lg',
-  }
-
-  const labelClasses = showLabel ? `font-semibold ${text}` : ''
-  const circularStyle = {
-    width: size === 'sm' ? '24px' : size === 'md' ? '32px' : '40px',
-    height: size === 'sm' ? '24px' : size === 'md' ? '32px' : '40px',
-    borderRadius: '50%',
-    background: `conic-gradient(${color} ${score}%, #374151 ${score}%)`,
+    sm: 'px-2 py-1 text-[10px]',
+    md: 'px-3 py-1.5 text-xs',
+    lg: 'px-4 py-2 text-sm',
   }
 
   return (
-    <div className={`flex items-center ${sizeClasses[size]}`}>
-      {size === 'sm' && (
-        <div style={circularStyle} className="mr-2">
-          <div className="flex items-center justify-center h-full w-full">
-            <span className="text-[10px] font-bold text-white">{score}</span>
-          </div>
-        </div>
-      )}
-      <span className={labelClasses}>{showLabel ? label : ''}</span>
-      {!showLabel && size !== 'sm' && <span className={`ml-2 font-bold ${text}`}>{score}</span>}
-    </div>
+    <span
+      className={`inline-flex items-center gap-2 rounded-full border font-bold ${sizeClasses[size]}`}
+      style={{
+        background: risk.background,
+        color: risk.color,
+        borderColor: risk.border,
+      }}
+      aria-label={`Risk score ${safeScore}: ${risk.label}`}
+    >
+      {showLabel && <span>{risk.label}</span>}
+
+      {!showLabel && <span>Risk</span>}
+
+      <span className="font-extrabold">
+        {safeScore}
+      </span>
+    </span>
   )
 }
 

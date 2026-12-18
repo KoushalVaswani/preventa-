@@ -1,3 +1,4 @@
+
 import React from 'react'
 import { motion } from 'framer-motion'
 
@@ -7,41 +8,71 @@ interface AnimatedRiskBadgeProps {
   animate?: boolean
 }
 
-const AnimatedRiskBadge: React.FC<AnimatedRiskBadgeProps> = ({ 
-  score, 
-  size = 'md', 
-  animate = true 
+const AnimatedRiskBadge: React.FC<AnimatedRiskBadgeProps> = ({
+  score,
+  size = 'md',
+  animate = true,
 }) => {
-  const getRiskColor = (score: number) => {
-    if (score >= 76) return 'text-red-400 border-red-500/30 bg-red-900/20'
-    if (score >= 51) return 'text-orange-400 border-orange-500/30 bg-orange-900/20'
-    if (score >= 26) return 'text-yellow-400 border-yellow-500/30 bg-yellow-900/20'
-    return 'text-green-400 border-green-500/30 bg-green-900/20'
+  const safeScore = Math.min(Math.max(Number(score) || 0, 0), 100)
+
+  const getRiskStyle = (value: number) => {
+    if (value >= 76) {
+      return {
+        label: 'CRITICAL',
+        foreground: '#A71D1D',
+        background: '#FCE8E8',
+        border: '#F3C4C4',
+      }
+    }
+
+    if (value >= 51) {
+      return {
+        label: 'HIGH',
+        foreground: '#A94716',
+        background: '#FFF0E5',
+        border: '#F1D0B9',
+      }
+    }
+
+    if (value >= 26) {
+      return {
+        label: 'MODERATE',
+        foreground: '#805700',
+        background: '#FFF5D9',
+        border: '#EBDDAA',
+      }
+    }
+
+    return {
+      label: 'LOW',
+      foreground: '#237A4B',
+      background: '#E5F5EC',
+      border: '#BFE3CD',
+    }
   }
 
-  const getRiskLabel = (score: number) => {
-    if (score >= 76) return 'CRITICAL'
-    if (score >= 51) return 'HIGH'
-    if (score >= 26) return 'MODERATE'
-    return 'LOW'
+  const sizes = {
+    sm: 'px-2 py-1 text-[10px]',
+    md: 'px-3 py-1.5 text-xs',
+    lg: 'px-4 py-2 text-sm',
   }
 
-  const sizeClasses = {
-    sm: 'px-2 py-0.5 text-xs',
-    md: 'px-3 py-1 text-sm',
-    lg: 'px-4 py-1.5 text-base',
-  }
-
-  const badgeClasses = getRiskColor(score)
+  const style = getRiskStyle(safeScore)
 
   return (
     <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={animate ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className={`px-3 py-1 rounded-full text-xs font-semibold border ${badgeClasses}`}
+      initial={animate ? { opacity: 0, scale: 0.94 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      className={`inline-flex items-center rounded-full border font-bold tracking-wide ${sizes[size]}`}
+      style={{
+        color: style.foreground,
+        backgroundColor: style.background,
+        borderColor: style.border,
+      }}
+      aria-label={`${style.label} risk score ${safeScore}`}
     >
-      {getRiskLabel(score)}
+      {style.label}
     </motion.span>
   )
 }

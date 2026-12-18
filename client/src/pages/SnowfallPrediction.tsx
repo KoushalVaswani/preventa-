@@ -1,233 +1,1271 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart } from 'recharts'
-import { useLocation } from '../contexts/LocationContext'
-import { weatherAPI } from '../services/api'
 
-interface WeatherData {
-  temperature: number
-  windSpeed: number
-  windDirection: string
-  humidity: number
-  visibility: number
-  condition: string
-  snowfall?: number
-  lastUpdated?: string
-  dataSource?: string
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts'
+
+import {
+  Cloud,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Sun,
+  Thermometer,
+  Wind,
+  Eye,
+  Droplets,
+  RefreshCw,
+  Clock,
+  MapPin,
+  Info,
+  Snowflake,
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+} from 'lucide-react'
+
+import { useLocation } from '../contexts/LocationContext'
+
+import {
+  weatherAPI,
+} from '../services/api'
+
+import type {
+  WeatherCurrent,
+  HourlyWeather,
+  DailyWeather,
+} from '../services/api'
+
+// ======================================================
+// HELPERS
+// ======================================================
+
+function formatNumber(
+  value: number | null | undefined
+): string {
+  if (
+    value === null ||
+    value === undefined ||
+    !Number.isFinite(value)
+  ) {
+    return '—'
+  }
+
+  return Number(value).toFixed(1)
 }
+
+function formatDateTime(value: string): string {
+  if (!value) return 'Unavailable'
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+
+  return date.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+}
+
+function formatForecastTime(value: string): string {
+  if (!value) return '—'
+
+  const match = value.match(/T(\d{2}:\d{2})/)
+
+  return match?.[1] || value.slice(0, 5)
+}
+
+function getWeatherIcon(condition: string) {
+  const value = condition.toLowerCase()
+
+  if (
+    value.includes('snow') ||
+    value.includes('blizzard')
+  ) {
+    return CloudSnow
+  }
+
+  if (
+    value.includes('rain') ||
+    value.includes('drizzle')
+  ) {
+    return CloudRain
+  }
+
+  if (
+    value.includes('clear') ||
+    value.includes('sun')
+  ) {
+    return Sun
+  }
+
+  if (value.includes('partly')) {
+    return CloudSun
+  }
+
+  return Cloud
+}
+
+function sumAvailable(
+  values: Array<number | null>
+): number | null {
+  const valid = values.filter(
+    (value): value is number => value !== null
+  )
+
+  if (!valid.length) return null
+
+  return valid.reduce((sum, value) => sum + value, 0)
+}
+
+// ======================================================
+// METRIC CARD
+// ======================================================
+
+interface MetricCardProps {
+  title: string
+  value: string
+  description: string
+  icon: React.ReactNode
+  iconColor: string
+}
+
+const MetricCard: React.FC<MetricCardProps> = ({
+  title,
+  value,
+  description,
+  icon,
+  iconColor,
+}) => (
+  <article className="min-w-0 rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[#526A78]">
+        {title}
+      </p>
+
+      <div
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+        style={{
+          background: `${iconColor}15`,
+          color: iconColor,
+        }}
+      >
+        {icon}
+      </div>
+    </div>
+
+    <p className="mt-4 break-words text-2xl font-extrabold tracking-tight text-[#19343B]">
+      {value}
+    </p>
+
+    <p className="mt-2 text-xs leading-5 text-[#718691]">
+      {description}
+    </p>
+  </article>
+)
+
+// ======================================================
+// FORECAST CHART
+// ======================================================
+
+interface ForecastChartProps {
+  title: string
+  subtitle: string
+  dataKey: 'temperature' | 'windSpeed' | 'snowfall'
+  color: string
+  unit: string
+  data: HourlyWeather[]
+}
+
+const ForecastChart: React.FC<ForecastChartProps> = ({
+  title,
+  subtitle,
+  dataKey,
+  color,
+  unit,
+  data,
+}) => {
+  const chartData = data.map(item => ({
+    time: item.time,
+    value: item[dataKey],
+  }))
+
+  const available = chartData.filter(
+    item => item.value !== null
+  )
+
+  return (
+    <article className="min-w-0 rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-[#19343B]">
+            {title}
+          </h3>
+
+          <p className="mt-1 text-xs text-[#82969A]">
+            {subtitle}
+          </p>
+        </div>
+
+        <span
+          className="h-3 w-3 shrink-0 rounded-full"
+          style={{ background: color }}
+        />
+      </div>
+
+      <div className="mt-5 h-[230px] w-full">
+        {available.length ? (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={chartData}
+              margin={{
+                top: 8,
+                right: 8,
+                left: -18,
+                bottom: 0,
+              }}
+            >
+              <CartesianGrid
+                stroke="#E0E9EF"
+                vertical={false}
+                strokeDasharray="3 3"
+              />
+
+              <XAxis
+                dataKey="time"
+                tick={{
+                  fill: '#526A78',
+                  fontSize: 10,
+                }}
+                axisLine={false}
+                tickLine={false}
+                interval={4}
+              />
+
+              <YAxis
+                tick={{
+                  fill: '#526A78',
+                  fontSize: 10,
+                }}
+                axisLine={false}
+                tickLine={false}
+                width={38}
+              />
+
+              <Tooltip
+                contentStyle={{
+                  background: '#FFFFFF',
+                  border: '1px solid #D8E4EC',
+                  borderRadius: 10,
+                  boxShadow: '0 8px 24px rgba(43,78,97,0.10)',
+                }}
+                labelStyle={{
+                  color: '#19343B',
+                  fontWeight: 700,
+                }}
+                formatter={(value: any) => [
+                  value === null || value === undefined
+                    ? 'Unavailable'
+                    : `${Number(value).toFixed(1)} ${unit}`,
+                  title,
+                ]}
+              />
+
+              <Line
+                type="monotone"
+                dataKey="value"
+                name={title}
+                stroke={color}
+                strokeWidth={2.5}
+                connectNulls={false}
+                dot={false}
+                activeDot={{
+                  r: 5,
+                  fill: color,
+                  stroke: '#FFFFFF',
+                  strokeWidth: 2,
+                }}
+                isAnimationActive
+                animationDuration={600}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : (
+          <div className="flex h-full items-center justify-center rounded-xl bg-[#F7FAFC]">
+            <p className="text-sm text-[#718691]">
+              Forecast data unavailable.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <p className="mt-3 text-[10px] text-[#82969A]">
+        {available.length} available records
+      </p>
+    </article>
+  )
+}
+
+// ======================================================
+// DAILY FORECAST ROW
+// ======================================================
+
+const DailyForecastRow: React.FC<{
+  day: DailyWeather
+}> = ({ day }) => {
+  const Icon = getWeatherIcon(day.condition)
+
+  return (
+    <article className="grid grid-cols-2 gap-4 rounded-xl border border-[#E3EAF0] bg-[#F7FAFC] p-4 transition-colors hover:bg-[#EDF5F8] sm:grid-cols-3 xl:grid-cols-5">
+
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#087F83] shadow-sm">
+          <Icon size={21} />
+        </div>
+
+        <div>
+          <p className="text-sm font-bold text-[#19343B]">
+            {day.day}
+          </p>
+
+          <p className="text-xs text-[#718691]">
+            {day.condition}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <p className="text-xs text-[#718691]">
+          Maximum
+        </p>
+
+        <p className="mt-1 text-lg font-bold text-[#19343B]">
+          {formatNumber(day.maxTemp)}°C
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs text-[#718691]">
+          Minimum
+        </p>
+
+        <p className="mt-1 text-lg font-semibold text-[#526A78]">
+          {formatNumber(day.minTemp)}°C
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs text-[#718691]">
+          Snowfall
+        </p>
+
+        <p className="mt-1 text-lg font-bold text-[#087F83]">
+          {day.snowfall !== null
+            ? `${formatNumber(day.snowfall)} cm`
+            : '—'}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs text-[#718691]">
+          Maximum wind
+        </p>
+
+        <p className="mt-1 text-lg font-semibold text-[#19343B]">
+          {day.windSpeed !== null
+            ? `${formatNumber(day.windSpeed)} km/h`
+            : '—'}
+        </p>
+      </div>
+    </article>
+  )
+}
+
+// ======================================================
+// SNOWFALL PREDICTION PAGE
+// ======================================================
 
 const SnowfallPrediction: React.FC = () => {
   const { location } = useLocation()
-  const [weatherData, setWeatherData] = useState<WeatherData | null>(null)
-  const [hourlyData, setHourlyData] = useState<any[]>([])
-  const [dailyData, setDailyData] = useState<any[]>([])
+
+  const [weatherData, setWeatherData] =
+    useState<WeatherCurrent | null>(null)
+
+  const [hourlyData, setHourlyData] =
+    useState<HourlyWeather[]>([])
+
+  const [dailyData, setDailyData] =
+    useState<DailyWeather[]>([])
+
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const [error, setError] =
+    useState<string | null>(null)
+
+  const [lastUpdated, setLastUpdated] =
+    useState<string | null>(null)
+
+  // Prevent old-location results from overwriting
+  // results from a more recently selected location.
+  const requestSequence = useRef(0)
+
+  // ----------------------------------------------------
+  // FETCH CURRENT, HOURLY AND DAILY DATA
+  // ----------------------------------------------------
 
   const fetchWeatherData = useCallback(async () => {
-    setLoading(true)
+    const requestId = ++requestSequence.current
+
     setError(null)
+
     try {
-      const [weatherRes, hourlyRes, dailyRes] = await Promise.all([
-        weatherAPI.getCurrentWeather(location.lat, location.lon),
-        weatherAPI.getHourlyForecast(location.lat, location.lon),
-        weatherAPI.getDailyForecast(location.lat, location.lon),
+      const [
+        currentResult,
+        hourlyResult,
+        dailyResult,
+      ] = await Promise.allSettled([
+        weatherAPI.getCurrentWeather(
+          location.lat,
+          location.lon
+        ),
+
+        weatherAPI.getHourlyForecast(
+          location.lat,
+          location.lon
+        ),
+
+        weatherAPI.getDailyForecast(
+          location.lat,
+          location.lon
+        ),
       ])
-      
-      setWeatherData({
-        temperature: weatherRes.data.temperature,
-        windSpeed: weatherRes.data.windSpeed,
-        windDirection: weatherRes.data.windDirection ? `${weatherRes.data.windDirection}°` : 'NW',
-        humidity: weatherRes.data.humidity,
-        visibility: weatherRes.data.visibility,
-        condition: weatherRes.data.condition,
-        snowfall: weatherRes.data.snowfall,
-        lastUpdated: weatherRes.data.lastUpdated,
-        dataSource: weatherRes.data.dataSource,
-      })
-      
-      setHourlyData(hourlyRes.data.hourly.slice(0, 24).map((h: any) => ({
-        time: h.time.split('T')[1],
-        snowfall: h.snowfall || 0,
-        temperature: h.temperature,
-        windSpeed: h.windSpeed,
-        humidity: h.humidity,
-      })))
-      
-      setDailyData(dailyRes.data.daily)
-      setError(null)
+
+      if (requestId !== requestSequence.current) {
+        return
+      }
+
+      const issues: string[] = []
+
+      // CURRENT WEATHER
+      if (currentResult.status === 'fulfilled') {
+        const current = currentResult.value.data
+
+        if (
+          current.temperature === null ||
+          !Number.isFinite(current.temperature)
+        ) {
+          setWeatherData(null)
+          issues.push('Current temperature is unavailable.')
+        } else {
+          setWeatherData(current)
+        }
+      } else {
+        setWeatherData(null)
+        issues.push('Current weather could not be retrieved.')
+        console.error(
+          'Current weather error:',
+          currentResult.reason
+        )
+      }
+
+      // HOURLY FORECAST
+      if (hourlyResult.status === 'fulfilled') {
+        const records =
+          hourlyResult.value.data?.hourly || []
+
+        setHourlyData(records.slice(0, 24))
+
+        if (records.length === 0) {
+          issues.push('Hourly forecast records are unavailable.')
+        }
+      } else {
+        setHourlyData([])
+        issues.push('Hourly forecast could not be retrieved.')
+
+        console.error(
+          'Hourly weather error:',
+          hourlyResult.reason
+        )
+      }
+
+      // DAILY FORECAST
+      if (dailyResult.status === 'fulfilled') {
+        const records =
+          dailyResult.value.data?.daily || []
+
+        setDailyData(records)
+
+        if (records.length === 0) {
+          issues.push('Daily forecast records are unavailable.')
+        }
+      } else {
+        setDailyData([])
+        issues.push('Daily forecast could not be retrieved.')
+
+        console.error(
+          'Daily forecast error:',
+          dailyResult.reason
+        )
+      }
+
+      setLastUpdated(
+        new Date().toISOString()
+      )
+
+      if (issues.length > 0) {
+        setError(issues.join(' '))
+      }
+
     } catch (err) {
-      console.error('Failed to fetch weather data:', err)
-      setError('Weather API unavailable')
+      if (requestId !== requestSequence.current) {
+        return
+      }
+
+      console.error('Snowfall forecast error:', err)
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to retrieve weather forecast information.'
+      )
+
     } finally {
-      setLoading(false)
+      if (requestId === requestSequence.current) {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
-  }, [location])
+  }, [location.lat, location.lon])
+
+  // ----------------------------------------------------
+  // LOCATION CHANGE
+  // ----------------------------------------------------
 
   useEffect(() => {
-    fetchWeatherData()
+    setLoading(true)
+
+    setWeatherData(null)
+    setHourlyData([])
+    setDailyData([])
+    setLastUpdated(null)
+    setError(null)
+
+    void fetchWeatherData()
+
+    return () => {
+      requestSequence.current += 1
+    }
   }, [fetchWeatherData])
 
-  if (loading && !weatherData) {
+  // ----------------------------------------------------
+  // AUTOMATIC REFRESH
+  // ----------------------------------------------------
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => {
+        void fetchWeatherData()
+      },
+      15 * 60 * 1000
+    )
+
+    return () => window.clearInterval(timer)
+  }, [fetchWeatherData])
+
+  // ----------------------------------------------------
+  // MANUAL REFRESH
+  // ----------------------------------------------------
+
+  const handleRefresh = async () => {
+    if (refreshing) return
+
+    setRefreshing(true)
+
+    await fetchWeatherData()
+  }
+
+  // ----------------------------------------------------
+  // DERIVED DATA
+  // ----------------------------------------------------
+
+  const expectedSnowfall = sumAvailable(
+    hourlyData.map(item => item.snowfall)
+  )
+
+  const validTemperatures = hourlyData
+    .map(item => item.temperature)
+    .filter(
+      (value): value is number => value !== null
+    )
+
+  const highTemperature = validTemperatures.length
+    ? Math.max(...validTemperatures)
+    : null
+
+  const lowTemperature = validTemperatures.length
+    ? Math.min(...validTemperatures)
+    : null
+
+  const Icon = getWeatherIcon(
+    weatherData?.condition || ''
+  )
+
+  // ----------------------------------------------------
+  // INITIAL LOADING
+  // ----------------------------------------------------
+
+  if (loading && !weatherData && hourlyData.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-cyan-accent border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-gray-400">Loading Snowfall Predictions...</p>
+      <div className="flex min-h-[300px] items-center justify-center">
+        <div className="rounded-2xl border border-[#D8E4EC] bg-white p-10 text-center shadow-sm">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#DDF3F0] border-t-[#087F83]" />
+
+          <h2 className="mt-4 text-base font-bold text-[#19343B]">
+            Loading Weather Forecast
+          </h2>
+
+          <p className="mt-2 text-xs text-[#718691]">
+            Retrieving weather information for {location.name}...
+          </p>
         </div>
       </div>
     )
   }
 
+  // ----------------------------------------------------
+  // MAIN RENDER
+  // ----------------------------------------------------
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+    <div className="w-full min-w-0 space-y-6 pb-8">
+
+      {/* HEADER */}
+
+      <section className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-bold text-white">Snowfall Prediction</h1>
-          <p className="text-gray-400 mt-1">Detailed snowfall forecasts for {location.name}, {location.state}</p>
-        </div>
-      </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#19343B] md:text-3xl">
+              Snowfall Forecast
+            </h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <div className="space-y-2">
-            <p className="text-gray-400 text-sm">Current Temperature</p>
-            <p className="text-4xl font-bold text-white">{weatherData?.temperature ?? '-'}°C</p>
-            {weatherData?.temperature && <p className="text-gray-500 text-xs">Feels like: {weatherData.temperature - 5}°C</p>}
+            <span className="rounded-full bg-[#E4F3F1] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#087F83]">
+              Weather intelligence
+            </span>
           </div>
-        </div>
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <div className="space-y-2">
-            <p className="text-gray-400 text-sm">Expected Snowfall</p>
-            <p className="text-4xl font-bold text-cyan-300">{weatherData?.snowfall ?? 0} cm</p>
-            <p className="text-gray-500 text-xs">Next 24 hours</p>
-          </div>
-        </div>
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <div className="space-y-2">
-            <p className="text-gray-400 text-sm">Snowstorm Probability</p>
-            <p className="text-4xl font-bold text-red-300">65%</p>
-            <p className="text-gray-500 text-xs">High risk period</p>
-          </div>
-        </div>
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <div className="space-y-2">
-            <p className="text-gray-400 text-sm">Visibility</p>
-            <p className="text-4xl font-bold text-white">{weatherData?.visibility ?? '-'} km</p>
-            <p className="text-gray-500 text-xs">Reduced due to snow</p>
-          </div>
-        </div>
-      </div>
 
-      <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-        <h3 className="text-lg font-semibold text-white mb-4">24-Hour Snowfall Forecast</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <ComposedChart data={hourlyData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-            <XAxis dataKey="time" stroke="#9ca3af" />
-            <YAxis stroke="#9ca3af" />
-            <Tooltip contentStyle={{ backgroundColor: '#112240', border: '1px solid #233554', borderRadius: '8px' }} />
-            <Legend />
-            <Bar dataKey="snowfall" name="Snowfall (cm)" fill="#00bcd4" barSize={20} />
-            <Line type="monotone" dataKey="temperature" name="Temperature (°C)" stroke="#f44336" strokeWidth={2} />
-            <Line type="monotone" dataKey="windSpeed" name="Wind Speed (km/h)" stroke="#ff9800" strokeWidth={2} />
-          </ComposedChart>
-        </ResponsiveContainer>
-        {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
-      </div>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#526A78]">
+            <MapPin size={15} className="text-[#087F83]" />
 
-      <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-        <h3 className="text-lg font-semibold text-white mb-4">7-Day Snowfall Forecast</h3>
-        <div className="space-y-3">
-          {dailyData.map((day: any, idx: number) => (
-            <div key={idx} className="flex items-center justify-between p-4 bg-navy-dark/30 rounded-lg hover:bg-navy-dark/50 transition-colors">
-              <div className="flex items-center space-x-4">
-                <div className="w-20 text-center">
-                  <p className="text-lg font-semibold text-white">{day.day}</p>
-                </div>
-                <div className="text-center w-16">
-                  <span className={`inline-block w-12 h-12 rounded-full flex items-center justify-center ${day.condition === 'Snowstorm' ? 'bg-red-500/20 text-red-400' : day.condition === 'Snowy' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-blue-500/20 text-blue-400'}`}>
-                    {day.condition === 'Snowstorm' ? '暴风雪' : day.condition === 'Snowy' ? '❄️' : '☁️'}
-                  </span>
-                  <p className="text-xs mt-1">{day.condition}</p>
-                </div>
-                <div className="text-center w-20">
-                  <p className="text-lg font-bold text-white">{day.maxTemp}°C</p>
-                  <p className="text-sm text-gray-400">{day.minTemp}°C</p>
-                </div>
-                <div className="text-center w-16">
-                  <p className="text-2xl font-bold text-cyan-300">{day.snowfall} cm</p>
-                  <p className="text-xs text-gray-400">accumulation</p>
-                </div>
-                <div className="text-center w-16">
-                  <p className="text-lg font-semibold text-white">{day.windSpeed} km/h</p>
-                  <p className="text-xs text-gray-400">wind</p>
-                </div>
+            {location.name}, {location.state}
+          </p>
+
+          <p className="mt-1 text-xs text-[#82969A]">
+            Coordinates: {location.lat.toFixed(4)}, {location.lon.toFixed(4)}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087F83] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06666B] disabled:opacity-60"
+        >
+          <RefreshCw
+            size={16}
+            className={refreshing ? 'animate-spin' : ''}
+          />
+
+          {refreshing ? 'Refreshing...' : 'Refresh Forecast'}
+        </button>
+      </section>
+
+      {/* ERROR / PARTIAL DATA WARNING */}
+
+      {error && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <AlertTriangle
+            size={19}
+            className="mt-0.5 shrink-0 text-amber-700"
+          />
+
+          <div>
+            <p className="text-sm font-semibold text-amber-900">
+              Some forecast information is unavailable
+            </p>
+
+            <p className="mt-1 text-xs leading-5 text-amber-800">
+              {error}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* WEATHER SOURCE STATUS */}
+
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8E4EC] bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Database
+            size={17}
+            className="text-[#087F83]"
+          />
+
+          <div>
+            <p className="text-xs font-semibold text-[#19343B]">
+              {weatherData?.dataSource || 'Weather provider'}
+            </p>
+
+            <p className="mt-1 text-[10px] text-[#82969A]">
+              Forecast data for {location.name}
+            </p>
+          </div>
+        </div>
+
+        <span className="flex items-center gap-2 text-xs text-[#82969A]">
+          <Clock size={13} />
+
+          Retrieved:{' '}
+          {lastUpdated
+            ? formatDateTime(lastUpdated)
+            : 'Unavailable'}
+        </span>
+      </section>
+
+      {/* CURRENT WEATHER HERO */}
+
+      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm md:p-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+
+          {/* LEFT */}
+
+          <div className="lg:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#82969A]">
+              Current conditions
+            </p>
+
+            <div className="mt-5 flex items-center gap-4">
+              <Icon
+                size={45}
+                className="shrink-0 text-[#356FAD]"
+              />
+
+              <div>
+                <p className="text-base font-bold text-[#19343B]">
+                  {weatherData?.condition || 'Unavailable'}
+                </p>
+
+                <p className="mt-1 text-xs text-[#82969A]">
+                  {location.name}
+                </p>
               </div>
+            </div>
+
+            <p className="mt-5 text-6xl font-light tracking-tight text-[#19343B]">
+              {weatherData?.temperature !== null &&
+              weatherData?.temperature !== undefined
+                ? `${weatherData.temperature.toFixed(1)}°`
+                : '—'}
+            </p>
+
+            <p className="mt-2 text-xs text-[#718691]">
+              Current temperature in °C
+            </p>
+          </div>
+
+          {/* CENTER */}
+
+          <div className="lg:col-span-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#087F83]">
+              Snowfall intelligence
+            </p>
+
+            <h2 className="mt-4 text-3xl font-light leading-tight text-[#19343B] md:text-4xl">
+              {weatherData?.condition || 'Forecast unavailable'}
+              {weatherData && (
+                <span className="text-[#718691]">
+                  {' '}in {location.name}
+                </span>
+              )}
+            </h2>
+
+            <p className="mt-4 text-sm leading-6 text-[#718691]">
+              Hourly snowfall, temperature, precipitation
+              and wind forecast from the connected weather provider.
+            </p>
+          </div>
+
+          {/* RIGHT */}
+
+          <div className="lg:col-span-4">
+            <div className="rounded-2xl border border-[#D8E4EC] bg-[#F7FAFC] p-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#718691]">
+                Next 24 hours
+              </p>
+
+              <p className="mt-5 text-4xl font-light text-[#19343B]">
+                {expectedSnowfall !== null
+                  ? `${expectedSnowfall.toFixed(1)}`
+                  : '—'}
+
+                <span className="ml-2 text-sm text-[#718691]">
+                  cm snowfall
+                </span>
+              </p>
+
+              <div className="my-5 border-t border-[#D8E4EC]" />
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-[#718691]">
+                  Forecast high
+                </span>
+
+                <span className="text-sm font-bold text-[#19343B]">
+                  {highTemperature !== null
+                    ? `${highTemperature.toFixed(1)}°C`
+                    : '—'}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-xs text-[#718691]">
+                  Forecast low
+                </span>
+
+                <span className="text-sm font-bold text-[#19343B]">
+                  {lowTemperature !== null
+                    ? `${lowTemperature.toFixed(1)}°C`
+                    : '—'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* METRIC CARDS */}
+
+      <section className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          title="Temperature"
+          value={
+            weatherData?.temperature !== null &&
+            weatherData?.temperature !== undefined
+              ? `${weatherData.temperature.toFixed(1)}°C`
+              : 'Unavailable'
+          }
+          description="Current provider reading"
+          icon={<Thermometer size={21} />}
+          iconColor="#356FAD"
+        />
+
+        <MetricCard
+          title="Expected Snowfall"
+          value={
+            expectedSnowfall !== null
+              ? `${expectedSnowfall.toFixed(1)} cm`
+              : 'Unavailable'
+          }
+          description="Sum of available next-24-hour forecast values"
+          icon={<Snowflake size={21} />}
+          iconColor="#087F83"
+        />
+
+        <MetricCard
+          title="Wind Speed"
+          value={
+            weatherData?.windSpeed !== null &&
+            weatherData?.windSpeed !== undefined
+              ? `${weatherData.windSpeed.toFixed(1)} km/h`
+              : 'Unavailable'
+          }
+          description="Current provider reading"
+          icon={<Wind size={21} />}
+          iconColor="#D99A26"
+        />
+
+        <MetricCard
+          title="Visibility"
+          value={
+            weatherData?.visibility !== null &&
+            weatherData?.visibility !== undefined
+              ? `${weatherData.visibility.toFixed(1)} km`
+              : 'Unavailable'
+          }
+          description="Nearest available hourly reading"
+          icon={<Eye size={21} />}
+          iconColor="#5597D8"
+        />
+      </section>
+
+      {/* OTHER WEATHER METRICS */}
+
+      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-[#19343B]">
+          Atmospheric Conditions
+        </h2>
+
+        <p className="mt-1 text-xs text-[#82969A]">
+          Latest available provider values
+        </p>
+
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+          {[
+            {
+              title: 'Humidity',
+              value: weatherData?.humidity != null
+                ? `${weatherData.humidity}%`
+                : '—',
+              icon: <Droplets size={19} />,
+              color: '#087F83',
+            },
+            {
+              title: 'Wind Direction',
+              value: weatherData?.windDirection != null
+                ? `${weatherData.windDirection}°`
+                : '—',
+              icon: <Wind size={19} />,
+              color: '#356FAD',
+            },
+            {
+              title: 'Wind Gust',
+              value: weatherData?.windGust != null
+                ? `${weatherData.windGust.toFixed(1)} km/h`
+                : '—',
+              icon: <Wind size={19} />,
+              color: '#D99A26',
+            },
+            {
+              title: 'Apparent Temperature',
+              value: weatherData?.apparentTemperature != null
+                ? `${weatherData.apparentTemperature.toFixed(1)}°C`
+                : '—',
+              icon: <Thermometer size={19} />,
+              color: '#D97745',
+            },
+            {
+              title: 'Precipitation',
+              value: weatherData?.precipitation != null
+                ? `${weatherData.precipitation.toFixed(1)} mm`
+                : '—',
+              icon: <Droplets size={19} />,
+              color: '#8173BC',
+            },
+          ].map(item => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-[#E3EAF0] bg-[#F7FAFC] p-4"
+            >
+              <span style={{ color: item.color }}>
+                {item.icon}
+              </span>
+
+              <p className="mt-3 text-xs font-medium text-[#647B89]">
+                {item.title}
+              </p>
+
+              <p className="mt-1 break-words text-lg font-bold text-[#19343B]">
+                {item.value}
+              </p>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <h3 className="text-lg font-semibold text-white mb-4">Snow Accumulation Trends</h3>
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={hourlyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-              <XAxis dataKey="time" stroke="#9ca3af" />
-              <YAxis stroke="#9ca3af" />
-              <Tooltip contentStyle={{ backgroundColor: '#112240', border: '1px solid #233554', borderRadius: '8px' }} />
-              <Line type="monotone" dataKey="snowfall" name="Snowfall Rate (cm/h)" stroke="#00bcd4" strokeWidth={2} />
-            </LineChart>
-          </ResponsiveContainer>
+      {/* HOURLY FORECAST CHARTS */}
+
+      <section>
+        <div className="mb-4">
+          <h2 className="text-lg font-bold text-[#19343B]">
+            24-Hour Forecast Trends
+          </h2>
+
+          <p className="mt-1 text-xs text-[#82969A]">
+            Data-driven hourly charts for {location.name}
+          </p>
         </div>
 
-        <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-          <h3 className="text-lg font-semibold text-white mb-4">Winter Weather Alerts</h3>
-          <div className="space-y-4">
-            {[
-              { type: 'Warning', title: 'Heavy Snowfall Alert', message: '15-25 cm snow expected in next 24 hours', severity: 'High' },
-              { type: 'Advisory', title: 'Wind Chill Warning', message: 'Wind chill values below -20°C expected overnight', severity: 'Moderate' },
-              { type: 'Watch', title: 'Snowstorm Potential', message: 'Conditions favorable for snowstorm development', severity: 'Low' },
-            ].map((alert, idx) => (
-              <div key={idx} className="p-4 bg-navy-dark/30 rounded-lg border-l-4 border-red-500">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <span className={`px-2 py-1 rounded text-xs font-medium ${alert.severity === 'High' ? 'bg-red-900/30 text-red-400' : alert.severity === 'Moderate' ? 'bg-orange-900/30 text-orange-400' : 'bg-yellow-900/30 text-yellow-400'}`}>{alert.severity}</span>
-                    <span className="text-gray-300 text-sm font-medium">{alert.type}</span>
-                  </div>
-                  <span className="text-gray-500 text-xs">2 hours ago</span>
-                </div>
-                <h4 className="text-white font-semibold mt-2">{alert.title}</h4>
-                <p className="text-gray-400 text-sm mt-1">{alert.message}</p>
-              </div>
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-3">
+          <ForecastChart
+            title="Temperature"
+            subtitle="Hourly air temperature"
+            dataKey="temperature"
+            color="#D97745"
+            unit="°C"
+            data={hourlyData}
+          />
+
+          <ForecastChart
+            title="Wind Speed"
+            subtitle="Hourly sustained wind"
+            dataKey="windSpeed"
+            color="#D99A26"
+            unit="km/h"
+            data={hourlyData}
+          />
+
+          <ForecastChart
+            title="Snowfall"
+            subtitle="Hourly snowfall accumulation"
+            dataKey="snowfall"
+            color="#087F83"
+            unit="cm"
+            data={hourlyData}
+          />
+        </div>
+      </section>
+
+      {/* 24-HOUR TABLE */}
+
+      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#19343B]">
+              Hourly Snowfall Forecast
+            </h2>
+
+            <p className="mt-1 text-xs text-[#82969A]">
+              Available records for the upcoming period
+            </p>
+          </div>
+
+          <span className="rounded-lg bg-[#E9F6F4] px-3 py-2 text-xs font-semibold text-[#087F83]">
+            {hourlyData.length} records
+          </span>
+        </div>
+
+        {hourlyData.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left">
+              <thead>
+                <tr className="border-b border-[#E7EEF3]">
+                  {[
+                    'Time',
+                    'Temperature',
+                    'Snowfall',
+                    'Wind Speed',
+                    'Humidity',
+                    'Visibility',
+                  ].map(label => (
+                    <th
+                      key={label}
+                      className="px-3 py-3 text-xs font-semibold text-[#718691]"
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody>
+                {hourlyData.map((hour, index) => (
+                  <tr
+                    key={`${hour.timestamp}-${index}`}
+                    className="border-b border-[#F0F4F6] last:border-0 hover:bg-[#F7FAFC]"
+                  >
+                    <td className="px-3 py-4 text-xs font-bold text-[#19343B]">
+                      {hour.time}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-[#19343B]">
+                      {formatNumber(hour.temperature)}°C
+                    </td>
+
+                    <td className="px-3 py-4 text-xs font-semibold text-[#087F83]">
+                      {hour.snowfall !== null
+                        ? `${formatNumber(hour.snowfall)} cm`
+                        : '—'}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-[#526A78]">
+                      {hour.windSpeed !== null
+                        ? `${formatNumber(hour.windSpeed)} km/h`
+                        : '—'}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-[#526A78]">
+                      {hour.humidity !== null
+                        ? `${hour.humidity}%`
+                        : '—'}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-[#526A78]">
+                      {hour.visibility !== null
+                        ? `${formatNumber(hour.visibility)} km`
+                        : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="rounded-xl bg-[#F7FAFC] p-8 text-center">
+            <CloudSnow
+              size={30}
+              className="mx-auto text-[#82969A]"
+            />
+
+            <p className="mt-3 text-sm font-semibold text-[#19343B]">
+              Hourly forecast unavailable
+            </p>
+
+            <p className="mt-1 text-xs text-[#718691]">
+              No verified hourly forecast records were returned.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* SEVEN-DAY FORECAST */}
+
+      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+        <div className="mb-5">
+          <h2 className="text-lg font-bold text-[#19343B]">
+            7-Day Weather Forecast
+          </h2>
+
+          <p className="mt-1 text-xs text-[#82969A]">
+            Daily temperature, snowfall and wind predictions
+          </p>
+        </div>
+
+        {dailyData.length > 0 ? (
+          <div className="space-y-3">
+            {dailyData.map(day => (
+              <DailyForecastRow
+                key={day.date}
+                day={day}
+              />
             ))}
           </div>
-        </div>
-      </div>
+        ) : (
+          <div className="rounded-xl bg-[#F7FAFC] p-8 text-center">
+            <CloudSnow
+              size={28}
+              className="mx-auto text-[#82969A]"
+            />
 
-      <div className="bg-navy-light/50 backdrop-blur-md rounded-lg p-6 border border-navy-medium/50">
-        <h3 className="text-lg font-semibold text-white mb-4">Snowfall Measurement Information</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <p className="text-gray-300">Snowfall measurements are provided by the Open-Meteo Weather API. Data includes:</p>
-            <ul className="space-y-2">
-              <li className="flex items-start space-x-2"><span className="text-cyan-accent mt-1">•</span><span className="text-gray-300 text-sm">Hourly snowfall accumulation</span></li>
-              <li className="flex items-start space-x-2"><span className="text-cyan-accent mt-1">•</span><span className="text-gray-300 text-sm">Snowfall rate (cm per hour)</span></li>
-              <li className="flex items-start space-x-2"><span className="text-cyan-accent mt-1">•</span><span className="text-gray-300 text-sm">Snow depth measurements</span></li>
-              <li className="flex items-start space-x-2"><span className="text-cyan-accent mt-1">•</span><span className="text-gray-300 text-sm">Freezing rain probability</span></li>
+            <p className="mt-3 text-sm font-semibold text-[#19343B]">
+              Daily forecast unavailable
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* INFORMATION AND SAFETY */}
+
+      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Info
+            size={19}
+            className="text-[#087F83]"
+          />
+
+          <h2 className="text-lg font-bold text-[#19343B]">
+            Forecast Information
+          </h2>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <p className="text-sm leading-6 text-[#526A78]">
+              Snowfall forecasts describe expected snowfall
+              over a specified period. They should not be
+              confused with snow depth already accumulated
+              on the ground.
+            </p>
+
+            <ul className="mt-4 space-y-3">
+              {[
+                'Hourly snowfall accumulation',
+                'Daily snowfall forecasts',
+                'Temperature and wind conditions',
+                'Visibility and humidity readings',
+                'Precipitation information',
+              ].map(item => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2 text-sm text-[#526A78]"
+                >
+                  <CheckCircle2
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[#087F83]"
+                  />
+
+                  {item}
+                </li>
+              ))}
             </ul>
           </div>
-          <div className="space-y-4">
-            <p className="text-gray-300"><strong>Data Source:</strong> Open-Meteo API</p>
-            <p className="text-gray-400 text-sm">Last updated: {weatherData?.lastUpdated ? new Date(weatherData.lastUpdated).toLocaleTimeString('en-IN', { hour12: false }) : 'N/A'}</p>
-            <p className="text-gray-400 text-sm">Forecast accuracy: ±15% for 24-hour predictions</p>
-            <div className="p-3 bg-yellow-900/20 border border-yellow-700/50 rounded-lg">
-              <p className="text-yellow-400 text-xs">⚠️ Snowfall measurements are predictions and may vary from actual conditions. Always verify with local authorities.</p>
+
+          <div className="space-y-3">
+            <div className="rounded-xl bg-[#F7FAFC] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#718691]">
+                Data provider
+              </p>
+
+              <p className="mt-1 text-sm font-bold text-[#19343B]">
+                {weatherData?.dataSource || 'Unavailable'}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#F7FAFC] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#718691]">
+                Last retrieved
+              </p>
+
+              <p className="mt-1 text-sm font-bold text-[#19343B]">
+                {lastUpdated
+                  ? formatDateTime(lastUpdated)
+                  : 'Unavailable'}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-xs leading-5 text-amber-900">
+                Forecasts are model predictions, not guaranteed
+                observations. The connected weather provider
+                does not establish official disaster warnings
+                or confirm an active snow emergency.
+                Follow relevant local-authority instructions.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* FOOTER */}
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8E4EC] py-4">
+        <p className="text-xs text-[#82969A]">
+          Snowfall and weather forecast
+        </p>
+
+        <p className="flex items-center gap-2 text-xs text-[#718691]">
+          <MapPin size={13} />
+
+          {location.name}, {location.state}
+        </p>
+      </footer>
     </div>
   )
 }
