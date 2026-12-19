@@ -863,3 +863,176 @@ export const weatherAPI = {
 }
 
 export default openMeteoApi
+
+
+// ======================================================
+// PREVENTA FASTAPI BACKEND - RENDER
+// ======================================================
+
+export type WeatherData = WeatherCurrent & {
+  pressure?: number
+  isDay?: boolean
+  sunrise?: string
+  sunset?: string
+  windGusts?: number | null
+  minTemperature?: number | null
+  maxTemperature?: number | null
+  maxWindSpeed?: number | null
+  dominantWindDirection?: string
+  dailyForecast?: DailyWeather[]
+  hourlyForecast?: HourlyWeather[]
+}
+
+export type HourlyForecast = HourlyWeather
+export type DailyForecast = DailyWeather
+
+const BACKEND_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://preventa-backend.onrender.com'
+).replace(/\/$/, '')
+
+const backendApi = axios.create({
+  baseURL: BACKEND_BASE_URL,
+  timeout: 60000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+// Backend error logging
+backendApi.interceptors.response.use(
+  response => response,
+  error => {
+    console.error(
+      '[PREVENTA BACKEND ERROR]',
+      error.response?.data || error.message
+    )
+    return Promise.reject(error)
+  }
+)
+
+// ======================================================
+// RISK API
+// ======================================================
+
+export const riskAPI = {
+  getRiskAssessment: (lat: number, lon: number, radius = 10) =>
+    backendApi.get('/risk/assess', {
+      params: { lat, lon, radius },
+    }),
+
+  getRiskZones: () =>
+    backendApi.get('/risk/zones'),
+
+  getRiskHistory: (lat: number, lon: number) =>
+    backendApi.get('/risk/history', {
+      params: { lat, lon },
+    }),
+}
+
+// ======================================================
+// EMERGENCY CAMPS API
+// ======================================================
+
+export const campsAPI = {
+  getCamps: (lat: number, lon: number, radius = 20) =>
+    backendApi.get('/camps/nearby', {
+      params: { lat, lon, radius },
+    }),
+
+  getCampById: (id: string) =>
+    backendApi.get(`/camps/${encodeURIComponent(id)}`),
+
+  getCampsByType: (type: string) =>
+    backendApi.get(`/camps/type/${encodeURIComponent(type)}`),
+}
+
+// ======================================================
+// ROAD CLEARANCE API
+// ======================================================
+
+export const roadsAPI = {
+  getRoadConditions: (lat: number, lon: number, radius = 15) =>
+    backendApi.get('/roads/conditions', {
+      params: { lat, lon, radius },
+    }),
+
+  getRoadById: (id: string) =>
+    backendApi.get(`/roads/${encodeURIComponent(id)}`),
+
+  createClearanceTask: (
+    roadId: string,
+    taskId: string,
+    teamId: string,
+    priority: string
+  ) =>
+    backendApi.post(
+      `/roads/${encodeURIComponent(roadId)}/tasks`,
+      null,
+      {
+        params: {
+          task_id: taskId,
+          team_id: teamId,
+          priority,
+        },
+      }
+    ),
+
+  updateTaskStatus: (taskId: string, status: string) =>
+    backendApi.put(
+      `/tasks/${encodeURIComponent(taskId)}/status`,
+      null,
+      {
+        params: { status },
+      }
+    ),
+
+  getClearanceTasks: () =>
+    backendApi.get('/roads/tasks'),
+}
+
+// ======================================================
+// EMERGENCY SERVICES API
+// ======================================================
+
+export const servicesAPI = {
+  getEmergencyServices: (
+    lat: number,
+    lon: number,
+    type?: string
+  ) =>
+    backendApi.get('/services', {
+      params: { lat, lon, ...(type ? { type } : {}) },
+    }),
+
+  getServiceById: (id: string) =>
+    backendApi.get(`/services/${encodeURIComponent(id)}`),
+}
+
+// ======================================================
+// ADDITIONAL BACKEND ENDPOINTS
+// ======================================================
+
+export const backendAPI = {
+  health: () => backendApi.get('/health'),
+
+  getLocations: () =>
+    backendApi.get('/india/locations'),
+
+  getStateLocations: (state: string) =>
+    backendApi.get(`/india/state/${encodeURIComponent(state)}`),
+
+  getEmergencyContacts: () =>
+    backendApi.get('/india/emergency-contacts'),
+
+  getBoundaries: () =>
+    backendApi.get('/map/boundaries'),
+
+  getRoadNetwork: () =>
+    backendApi.get('/map/roads'),
+
+  getWeatherLayers: (lat: number, lon: number) =>
+    backendApi.get('/map/weather', {
+      params: { lat, lon },
+    }),
+}
