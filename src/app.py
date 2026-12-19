@@ -625,3 +625,6 @@ async def get_emergency_contacts(state: Optional[str] = None):
     if state:
         contacts["state"] = state
     return {"contacts": contacts, "lastUpdated": datetime.now().isoformat()}
+
+from mangum import Mangum
+handler = Mangum(app, lifespan="off")
