@@ -1,0 +1,747 @@
+
+/* =========================================================
+   PREVENTA — PREMIUM MIDNIGHT NAVY + ELECTRIC TEAL
+   Global dark theme override
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Application backgrounds */
+  --bg-app: #071321;
+  --bg-content: #0A1726;
+  --bg-secondary: #0F2032;
+  --bg-pearl: #14263A;
+
+  /* Main surfaces */
+  --bg-sidebar: #091727;
+  --bg-topbar: #0C1A2A;
+
+  --surface: #14263A;
+  --surface-raised: #192D43;
+  --surface-secondary: #102337;
+  --surface-hover: #1C344B;
+  --surface-selected: #103B43;
+  --surface-input: #0D1C2D;
+
+  /* Brand */
+  --teal-primary: #43D6C1;
+  --teal-deep: #20B8A9;
+  --teal-bright: #64E2D0;
+  --teal-aqua: #85F0DF;
+  --teal-pale: #103B43;
+  --teal-mist: #153D43;
+
+  /* Sky */
+  --sky-blue: #76B9F2;
+  --sky-deep: #65A9E9;
+  --sky-pale: #192F49;
+  --sky-light: #152B42;
+
+  /* Typography */
+  --text-primary: #EDF4FC;
+  --text-secondary: #B7C6D7;
+  --text-muted: #91A5BA;
+  --text-disabled: #73879D;
+  --text-inverse: #071321;
+
+  /* Borders */
+  --border: #263B50;
+  --border-strong: #38536C;
+  --border-divider: #203449;
+  --border-focus: #43D6C1;
+
+  /* Status colours */
+  --success: #55D6A2;
+  --success-bg: #123A32;
+
+  --warning: #F0C36D;
+  --warning-bg: #40331D;
+
+  --danger: #FF858B;
+  --danger-bg: #42252D;
+
+  --info: #80BFFF;
+  --info-bg: #192F49;
+
+  /* Dimensions */
+  --sidebar-width: 250px;
+  --sidebar-collapsed-width: 80px;
+  --topbar-height: 72px;
+
+  /* Shadows */
+  --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.23);
+  --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.32);
+}
+
+/* =========================================================
+   1. BASE APPLICATION
+   ========================================================= */
+
+html,
+body,
+#root {
+  background: var(--bg-app) !important;
+  color: var(--text-primary) !important;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      rgba(38, 100, 124, 0.16),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      #071321 0%,
+      #0B1929 55%,
+      #091727 100%
+    ) !important;
+
+  color: var(--text-primary) !important;
+}
+
+#root {
+  isolation: isolate;
+}
+
+/* =========================================================
+   2. BACKGROUND LAYERS
+   ========================================================= */
+
+.background-layer {
+  background:
+    radial-gradient(
+      ellipse at 75% 5%,
+      rgba(44, 119, 135, 0.13),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #071321,
+      #0B1929,
+      #091727
+    ) !important;
+}
+
+.background-layer::before,
+.background-layer::after {
+  background: transparent !important;
+}
+
+/* =========================================================
+   3. SIDEBAR AND TOPBAR
+   ========================================================= */
+
+header,
+.topbar,
+.top-header,
+.app-header {
+  background: #0C1A2A !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+aside,
+.app-sidebar,
+.sidebar,
+.side-navigation {
+  background: #091727 !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}
+
+nav[aria-label="Main navigation"] a {
+  color: var(--text-secondary);
+}
+
+nav[aria-label="Main navigation"] a:hover {
+  background: #142C3D !important;
+  color: var(--teal-bright) !important;
+}
+
+nav[aria-label="Main navigation"] a[aria-current="page"] {
+  background: #123940 !important;
+  color: #64E2D0 !important;
+  box-shadow: inset 3px 0 0 #43D6C1;
+}
+
+nav[aria-label="Main navigation"] a[aria-current="page"] svg {
+  color: #64E2D0 !important;
+}
+
+nav[aria-label="Main navigation"] a:not([aria-current="page"]) svg {
+  color: #91A5BA;
+}
+
+/* =========================================================
+   4. LIGHT TAILWIND BACKGROUNDS → DARK SURFACES
+   These selectors support the existing page components.
+   ========================================================= */
+
+/* Pure white cards */
+
+[class~="bg-white"] {
+  background-color: var(--surface) !important;
+  color: var(--text-primary) !important;
+}
+
+[class~="bg-white/95"] {
+  background-color: rgba(20, 38, 58, 0.96) !important;
+}
+
+/* Existing pearl / light-blue surfaces */
+
+[class~="bg-[#F7FAFC]"],
+[class~="bg-[#F8FAFC]"],
+[class~="bg-[#F5F9FC]"] {
+  background-color: #102337 !important;
+}
+
+[class~="bg-[#F1F6F9]"],
+[class~="bg-[#F0F7FC]"],
+[class~="bg-[#EDF4F8]"],
+[class~="bg-[#F4F8FA]"],
+[class~="bg-[#F1F5F7]"] {
+  background-color: #0D1F31 !important;
+}
+
+[class~="bg-[#EAF2F7]"],
+[class~="bg-[#E9F2F9]"] {
+  background-color: #0A1929 !important;
+}
+
+/* Teal selected surfaces */
+
+[class~="bg-[#E9F6F4]"],
+[class~="bg-[#E2F3F0]"],
+[class~="bg-[#DDF3F0]"],
+[class~="bg-[#E0EDF5]"] {
+  background-color: #123940 !important;
+}
+
+/* Sky selection surfaces */
+
+[class~="bg-[#DDEAF7]"],
+[class~="bg-[#EDF5FF]"] {
+  background-color: #1A3048 !important;
+}
+
+/* Darker utility surfaces */
+
+[class~="bg-gray-50"],
+[class~="bg-slate-50"] {
+  background-color: #102337 !important;
+}
+
+[class~="bg-gray-100"],
+[class~="bg-slate-100"] {
+  background-color: #192D43 !important;
+}
+
+/* =========================================================
+   5. TYPOGRAPHY
+   ========================================================= */
+
+/* Existing dark-theme text colors become readable light text */
+
+[class~="text-[#19343B]"],
+[class~="text-[#344F56]"] {
+  color: #EDF4FC !important;
+}
+
+[class~="text-[#526A78]"],
+[class~="text-[#647B89]"] {
+  color: #B7C6D7 !important;
+}
+
+[class~="text-[#718691]"],
+[class~="text-[#82969A]"],
+[class~="text-[#91A5BA]"] {
+  color: #91A5BA !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary);
+}
+
+p,
+label {
+  color: var(--text-secondary);
+}
+
+/* Keep intentionally white text on teal and gradient buttons. */
+
+[class~="text-white"] {
+  color: #FFFFFF !important;
+}
+
+/* =========================================================
+   6. CARD BORDERS
+   ========================================================= */
+
+[class~="border-[#D8E4EC]"],
+[class~="border-[#E7EEF3]"],
+[class~="border-[#E3EAF0]"],
+[class~="border-[#EDF3F7]"] {
+  border-color: var(--border) !important;
+}
+
+[class~="border-[#C5D6E2]"] {
+  border-color: var(--border-strong) !important;
+}
+
+.card-base,
+.dashboard-card,
+.content-card,
+.panel,
+.metric-card,
+.weather-card,
+.chart-card,
+.info-card {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* =========================================================
+   7. BUTTONS
+   ========================================================= */
+
+.btn-primary {
+  background: var(--teal-primary) !important;
+  color: #06242A !important;
+  border-color: var(--teal-primary) !important;
+}
+
+.btn-primary:hover {
+  background: var(--teal-bright) !important;
+}
+
+.btn-secondary {
+  background: #123940 !important;
+  border-color: #23645F !important;
+  color: var(--teal-bright) !important;
+}
+
+.btn-outline {
+  background: transparent !important;
+  color: var(--teal-bright) !important;
+  border-color: var(--teal-primary) !important;
+}
+
+.btn-ghost {
+  color: var(--text-secondary) !important;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-hover) !important;
+  color: var(--teal-bright) !important;
+}
+
+/* =========================================================
+   8. INPUTS AND SELECT MENUS
+   ========================================================= */
+
+input,
+select,
+textarea,
+.input-base {
+  background-color: var(--surface-input) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  caret-color: var(--teal-bright);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-disabled) !important;
+}
+
+select option {
+  background: #14263A;
+  color: #EDF4FC;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--teal-primary) !important;
+  box-shadow: 0 0 0 3px rgba(67, 214, 193, 0.13) !important;
+}
+
+/* =========================================================
+   9. CHARTS
+   ========================================================= */
+
+.recharts-default-tooltip {
+  background: #14263A !important;
+  border: 1px solid #38536C !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.recharts-tooltip-label {
+  color: #EDF4FC !important;
+}
+
+.recharts-tooltip-item {
+  color: #B7C6D7 !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: #263B50 !important;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: #91A5BA !important;
+}
+
+.recharts-legend-item-text {
+  color: #B7C6D7 !important;
+}
+
+/* =========================================================
+   10. MAPS
+   Keep original geographical tile details.
+   Darken controls and popups.
+   ========================================================= */
+
+.leaflet-container {
+  background: #0D1C2D !important;
+  border-color: var(--border) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+.leaflet-popup-content {
+  color: #EDF4FC !important;
+}
+
+.leaflet-popup-content p {
+  color: #B7C6D7 !important;
+}
+
+.leaflet-control-zoom a,
+.leaflet-bar a {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #193D45 !important;
+  color: #64E2D0 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 19, 33, 0.84) !important;
+  color: #B7C6D7 !important;
+}
+
+/* =========================================================
+   11. TABLES
+   ========================================================= */
+
+table {
+  color: #EDF4FC !important;
+}
+
+thead th,
+th {
+  background: #102337 !important;
+  color: #B7C6D7 !important;
+  border-color: var(--border) !important;
+}
+
+td {
+  color: #CBD7E5 !important;
+  border-color: var(--border-divider) !important;
+}
+
+tbody tr:hover {
+  background: #192D43 !important;
+}
+
+/* =========================================================
+   12. DRAWERS, MODALS AND DROPDOWNS
+   ========================================================= */
+
+.notification-drawer,
+.notification-item,
+.dropdown-menu,
+.popover,
+.select-menu,
+.modal-content,
+.modal-panel {
+  background: #14263A !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-lg);
+}
+
+.notification-item:hover,
+.dropdown-menu button:hover,
+.dropdown-menu a:hover {
+  background: #1C344B !important;
+}
+
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.70) !important;
+}
+
+/* Existing light profile and information panels */
+
+[role="dialog"] {
+  background-color: #14263A;
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   13. STATUS BADGES
+   Keep emergency severity visually distinct.
+   ========================================================= */
+
+.badge-critical {
+  background: #49242E !important;
+  color: #FF969B !important;
+}
+
+.badge-high {
+  background: #462E24 !important;
+  color: #FFAE84 !important;
+}
+
+.badge-moderate {
+  background: #43371F !important;
+  color: #F0C36D !important;
+}
+
+.badge-low,
+.badge-success {
+  background: #153B32 !important;
+  color: #69E0AF !important;
+}
+
+.badge-unknown {
+  background: #263849 !important;
+  color: #C0CEDC !important;
+}
+
+.badge-info {
+  background: #1B344E !important;
+  color: #91C6FF !important;
+}
+
+/* =========================================================
+   14. WEATHER HERO
+   ========================================================= */
+
+.weather-hero {
+  background: linear-gradient(
+    125deg,
+    #102F43 0%,
+    #123E4B 52%,
+    #12504D 100%
+  ) !important;
+  border-color: #2A6570 !important;
+}
+
+/* =========================================================
+   15. TABLE / FORM / TEXT SELECTION
+   ========================================================= */
+
+::selection {
+  background: rgba(67, 214, 193, 0.35);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   16. SCROLLBARS
+   ========================================================= */
+
+* {
+  scrollbar-color: #38536C #0A1726;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A1726;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #38536C;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #43D6C1;
+}
+
+/* =========================================================
+   17. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .notification-drawer {
+    background: #0C1A2A !important;
+  }
+}
+
+/* =========================================================
+   18. REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   19. PRINT
+   ========================================================= */
+
+@media print {
+  body,
+  #root {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
+
+/* =========================================
+   PREVENTA LOCATION SELECTOR FIX
+   Brighter text + no arrow overlap
+========================================= */
+
+.preventa-location-wrapper {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.preventa-location-wrapper button,
+.preventa-location-wrapper [role="combobox"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+
+  min-width: 260px !important;
+  max-width: 320px !important;
+  min-height: 44px !important;
+
+  padding: 10px 14px !important;
+
+  color: #EDF4FC !important;
+  background: #14263A !important;
+
+  border: 1px solid #38536C !important;
+  border-radius: 12px !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Make location text brighter */
+.preventa-location-wrapper button span,
+.preventa-location-wrapper [role="combobox"] span {
+  color: #EDF4FC !important;
+}
+
+/* Keep location name inside its available space */
+.preventa-location-wrapper button > span:first-of-type,
+.preventa-location-wrapper [role="combobox"] > span:first-of-type {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+}
+
+/* Keep location and dropdown icons separated */
+.preventa-location-wrapper button svg,
+.preventa-location-wrapper [role="combobox"] svg {
+  flex-shrink: 0 !important;
+}
+
+/* Push dropdown arrow to the right */
+.preventa-location-wrapper button svg:last-child,
+.preventa-location-wrapper [role="combobox"] svg:last-child {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+/* Improve hover and focus */
+.preventa-location-wrapper button:hover,
+.preventa-location-wrapper [role="combobox"]:hover {
+  border-color: #43D6C1 !important;
+  background: #192D43 !important;
+}
+
+.preventa-location-wrapper button:focus-visible,
+.preventa-location-wrapper [role="combobox"]:focus-visible {
+  outline: 2px solid #43D6C1 !important;
+  outline-offset: 3px !important;
+}
+
+/* Dropdown menu */
+.preventa-location-wrapper [role="listbox"],
+.preventa-location-wrapper [role="menu"] {
+  background: #14263A !important;
+  border: 1px solid #38536C !important;
+  color: #EDF4FC !important;
+  z-index: 1000 !important;
+}
+
+/* Dropdown options */
+.preventa-location-wrapper [role="option"],
+.preventa-location-wrapper [role="menuitem"] {
+  color: #DCE8F5 !important;
+  background: transparent !important;
+  padding: 10px 14px !important;
+}
+
+.preventa-location-wrapper [role="option"]:hover,
+.preventa-location-wrapper [role="menuitem"]:hover {
+  color: #43D6C1 !important;
+  background: #1C344B !important;
+}
+
+/* Responsive adjustment */
+@media (max-width: 1100px) {
+  .preventa-location-wrapper button,
+  .preventa-location-wrapper [role="combobox"] {
+    min-width: 220px !important;
+    max-width: 260px !important;
+  }
+}

@@ -490,3 +490,1420 @@ a,
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   PREVENTA — GLOBAL DARK THEME
+   Midnight Navy + Electric Teal
+   Applies across ALL application pages.
+============================================================ */
+
+/* 1. GLOBAL THEME VARIABLES */
+
+:root {
+  color-scheme: dark;
+
+  --bg-app: #071321;
+  --bg-content: #0A1726;
+  --bg-secondary: #0F2032;
+  --bg-pearl: #14263A;
+
+  --bg-sidebar: #091727;
+  --bg-topbar: #0C1A2A;
+
+  --surface: #14263A;
+  --surface-raised: #192D43;
+  --surface-secondary: #102337;
+  --surface-hover: #1C344B;
+  --surface-selected: #103B43;
+  --surface-input: #0D1C2D;
+
+  --teal-primary: #43D6C1;
+  --teal-deep: #20B8A9;
+  --teal-bright: #64E2D0;
+  --teal-aqua: #85F0DF;
+  --teal-pale: #103B43;
+  --teal-mist: #153D43;
+
+  --sky-blue: #76B9F2;
+  --sky-deep: #65A9E9;
+  --sky-pale: #192F49;
+  --sky-light: #152B42;
+
+  --text-primary: #EDF4FC;
+  --text-secondary: #B7C6D7;
+  --text-muted: #91A5BA;
+  --text-disabled: #73879D;
+  --text-inverse: #071321;
+
+  --border: #263B50;
+  --border-strong: #38536C;
+  --border-divider: #203449;
+  --border-focus: #43D6C1;
+
+  --success: #55D6A2;
+  --success-bg: #123A32;
+
+  --warning: #F0C36D;
+  --warning-bg: #40331D;
+
+  --danger: #FF858B;
+  --danger-bg: #42252D;
+
+  --info: #80BFFF;
+  --info-bg: #192F49;
+
+  --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 7px 22px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.32);
+}
+
+/* 2. APPLICATION BACKGROUND */
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #071321 !important;
+  color: #EDF4FC;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(42, 105, 130, 0.13),
+      transparent 40%
+    ),
+    linear-gradient(
+      145deg,
+      #071321 0%,
+      #0A1726 55%,
+      #071321 100%
+    ) !important;
+}
+
+.background-layer {
+  background:
+    radial-gradient(
+      ellipse at 85% 10%,
+      rgba(67, 214, 193, 0.10),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #071321 0%,
+      #0A1726 55%,
+      #071321 100%
+    ) !important;
+}
+
+/* 3. PAGE BACKGROUNDS */
+
+#root [class~="bg-white"],
+#root [class~="bg-white/95"],
+#root [class~="bg-white/90"],
+#root [class~="bg-[#FFFFFF]"],
+#root [class~="bg-[#F7FAFC]"],
+#root [class~="bg-[#F8FAFC]"],
+#root [class~="bg-[#F5F9FC]"],
+#root [class~="bg-[#F1F6F9]"],
+#root [class~="bg-[#F0F7FC]"],
+#root [class~="bg-[#EDF4F8]"],
+#root [class~="bg-[#F4F8FA]"],
+#root [class~="bg-[#F1F5F7]"],
+#root [class~="bg-[#EAF2F7]"],
+#root [class~="bg-[#E9F2F9]"],
+#root [class~="bg-[#F3F8FB]"],
+#root [class~="bg-[#E3EAF0]"],
+#root [class~="bg-[#DCE7EE]"],
+#root [class~="bg-[#E7EEF3]"],
+#root [class~="bg-[#EDF1F2]"],
+#root [class~="bg-gray-50"],
+#root [class~="bg-gray-100"],
+#root [class~="bg-slate-50"],
+#root [class~="bg-slate-100"],
+#root [class~="bg-neutral-50"] {
+  background-color: #14263A !important;
+}
+
+/* 4. TEAL LIGHT BACKGROUNDS */
+
+#root [class~="bg-[#DDF3F0]"],
+#root [class~="bg-[#E9F6F4]"],
+#root [class~="bg-[#E4F3F1]"],
+#root [class~="bg-[#E2F3F0]"],
+#root [class~="bg-[#E0EDF5]"],
+#root [class~="bg-[#E9F2F9]"] {
+  background-color: #103B43 !important;
+}
+
+/* 5. STATUS BACKGROUNDS */
+
+#root [class~="bg-emerald-50"],
+#root [class~="bg-green-50"] {
+  background-color: #123A32 !important;
+}
+
+#root [class~="bg-amber-50"],
+#root [class~="bg-yellow-50"] {
+  background-color: #40331D !important;
+}
+
+#root [class~="bg-orange-50"] {
+  background-color: #402A20 !important;
+}
+
+#root [class~="bg-red-50"] {
+  background-color: #42252D !important;
+}
+
+#root [class~="bg-blue-50"],
+#root [class~="bg-indigo-50"] {
+  background-color: #192F49 !important;
+}
+
+/* 6. MAIN TEXT COLOURS */
+
+#root [class~="text-[#19343B]"],
+#root [class~="text-[#344F56]"],
+#root [class~="text-gray-900"],
+#root [class~="text-gray-800"],
+#root [class~="text-slate-900"],
+#root [class~="text-slate-800"] {
+  color: #EDF4FC !important;
+}
+
+#root [class~="text-[#526A78]"],
+#root [class~="text-[#647B89]"],
+#root [class~="text-gray-700"],
+#root [class~="text-gray-600"],
+#root [class~="text-slate-700"],
+#root [class~="text-slate-600"] {
+  color: #B7C6D7 !important;
+}
+
+#root [class~="text-[#718691]"],
+#root [class~="text-[#82969A]"],
+#root [class~="text-gray-500"],
+#root [class~="text-slate-500"] {
+  color: #91A5BA !important;
+}
+
+#root [class~="text-[#087F83]"],
+#root [class~="text-[#06666B]"] {
+  color: #43D6C1 !important;
+}
+
+/* 7. STATUS TEXT */
+
+#root [class~="text-emerald-700"],
+#root [class~="text-green-700"],
+#root [class~="text-green-800"] {
+  color: #73E0AF !important;
+}
+
+#root [class~="text-amber-700"],
+#root [class~="text-amber-800"],
+#root [class~="text-yellow-800"] {
+  color: #F0C36D !important;
+}
+
+#root [class~="text-red-700"],
+#root [class~="text-red-800"] {
+  color: #FF999E !important;
+}
+
+#root [class~="text-blue-700"],
+#root [class~="text-indigo-700"] {
+  color: #89C5FF !important;
+}
+
+/* 8. SIDEBAR */
+
+#root aside,
+#root .app-sidebar,
+#root .sidebar,
+#root .side-navigation {
+  background-color: #091727 !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+#root .sidebar a,
+#root .sidebar button,
+#root .side-navigation a,
+#root .side-navigation button {
+  color: #B7C6D7 !important;
+}
+
+#root .sidebar a:hover,
+#root .sidebar button:hover,
+#root .side-navigation a:hover,
+#root .side-navigation button:hover {
+  color: #43D6C1 !important;
+  background-color: #153D43 !important;
+}
+
+#root .sidebar [aria-current="page"],
+#root .side-navigation [aria-current="page"],
+#root .sidebar .active {
+  color: #64E2D0 !important;
+  background-color: #103B43 !important;
+  border-color: #43D6C1 !important;
+}
+
+/* 9. TOPBAR */
+
+#root header.sticky,
+#root .app-header,
+#root .topbar,
+#root .top-header {
+  background-color: #0C1A2A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* 10. CARDS AND PANELS */
+
+#root .card-base,
+#root .dashboard-card,
+#root .content-card,
+#root .panel,
+#root .metric-card,
+#root .weather-card,
+#root .chart-card,
+#root .info-card {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 11. LIGHT BORDERS */
+
+#root [class~="border-[#D8E4EC]"],
+#root [class~="border-[#E3EAF0]"],
+#root [class~="border-[#E7EEF3]"],
+#root [class~="border-[#DCE7EE]"],
+#root [class~="border-gray-200"],
+#root [class~="border-slate-200"] {
+  border-color: #263B50 !important;
+}
+
+/* 12. INPUTS AND SEARCH FIELDS */
+
+#root input,
+#root textarea,
+#root select {
+  color: #EDF4FC !important;
+  background-color: #0D1C2D;
+  border-color: #38536C;
+}
+
+#root input::placeholder,
+#root textarea::placeholder {
+  color: #91A5BA !important;
+  opacity: 1;
+}
+
+#root input:focus,
+#root textarea:focus,
+#root select:focus {
+  border-color: #43D6C1 !important;
+  outline-color: #43D6C1 !important;
+  box-shadow: 0 0 0 3px rgba(67, 214, 193, 0.12) !important;
+}
+
+#root option {
+  background-color: #14263A;
+  color: #EDF4FC;
+}
+
+/* 13. BUTTONS */
+
+#root button[class~="bg-white"],
+#root button[class~="bg-[#FFFFFF]"] {
+  color: #43D6C1 !important;
+  background-color: #14263A !important;
+  border-color: #38536C !important;
+}
+
+#root button[class~="bg-[#E9F6F4]"],
+#root button[class~="bg-[#DDF3F0]"] {
+  color: #64E2D0 !important;
+  background-color: #103B43 !important;
+}
+
+/* 14. DROPDOWNS AND MENUS */
+
+#root [role="listbox"],
+#root [role="menu"],
+#root [role="dialog"],
+#root [data-radix-popper-content-wrapper] > div {
+  color: #EDF4FC;
+  border-color: #38536C;
+}
+
+#root [role="listbox"],
+#root [role="menu"] {
+  background-color: #14263A !important;
+}
+
+#root [role="option"]:hover,
+#root [role="menuitem"]:hover {
+  background-color: #1C344B !important;
+  color: #43D6C1 !important;
+}
+
+/* 15. MODALS */
+
+#root [role="dialog"] {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+#root [role="dialog"] h1,
+#root [role="dialog"] h2,
+#root [role="dialog"] h3 {
+  color: #EDF4FC !important;
+}
+
+/* 16. CHARTS */
+
+#root .recharts-default-tooltip {
+  background-color: #14263A !important;
+  border: 1px solid #38536C !important;
+  color: #EDF4FC !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+#root .recharts-tooltip-label,
+#root .recharts-tooltip-item {
+  color: #EDF4FC !important;
+}
+
+#root .recharts-cartesian-axis-tick-value {
+  fill: #B7C6D7 !important;
+}
+
+#root .recharts-cartesian-grid line {
+  stroke: #30475D !important;
+}
+
+/* 17. LEAFLET MAP CONTROLS AND POPUPS */
+
+#root .leaflet-container {
+  background-color: #0A1726;
+}
+
+#root .leaflet-popup-content-wrapper,
+#root .leaflet-popup-tip {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border: 1px solid #38536C;
+}
+
+#root .leaflet-popup-content {
+  color: #EDF4FC !important;
+}
+
+#root .leaflet-popup-content p,
+#root .leaflet-popup-content span {
+  color: #B7C6D7 !important;
+}
+
+#root .leaflet-bar,
+#root .leaflet-bar a {
+  background-color: #14263A !important;
+  color: #43D6C1 !important;
+  border-color: #38536C !important;
+}
+
+#root .leaflet-bar a:hover {
+  background-color: #1C344B !important;
+  color: #64E2D0 !important;
+}
+
+/* 18. TABLES */
+
+#root table {
+  color: #EDF4FC;
+  border-color: #263B50;
+}
+
+#root th {
+  color: #B7C6D7;
+  background-color: #102337;
+  border-color: #263B50;
+}
+
+#root td {
+  color: #DCE8F5;
+  border-color: #263B50;
+}
+
+#root tbody tr:hover {
+  background-color: #1C344B !important;
+}
+
+/* 19. INLINE LIGHT STATUS BACKGROUNDS */
+
+#root [style*="#E5F5EC"],
+#root [style*="rgb(229, 245, 236)"] {
+  background-color: #123A32 !important;
+  color: #8BE2B8 !important;
+}
+
+#root [style*="#FFF5D9"],
+#root [style*="rgb(255, 245, 217)"] {
+  background-color: #40331D !important;
+  color: #F0C36D !important;
+}
+
+#root [style*="#FFF0E5"],
+#root [style*="rgb(255, 240, 229)"] {
+  background-color: #402A20 !important;
+  color: #FFB18A !important;
+}
+
+#root [style*="#FCE8E8"],
+#root [style*="rgb(252, 232, 232)"] {
+  background-color: #42252D !important;
+  color: #FF999E !important;
+}
+
+#root [style*="#E5F0FA"],
+#root [style*="rgb(229, 240, 250)"] {
+  background-color: #192F49 !important;
+  color: #89C5FF !important;
+}
+
+/* 20. NOTIFICATION DRAWER */
+
+#root .notification-drawer {
+  background-color: #0C1A2A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+#root .notification-item {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+#root .notification-item:hover {
+  background-color: #1C344B !important;
+}
+
+/* 21. SCROLLBARS */
+
+#root * {
+  scrollbar-color: #38536C #0A1726;
+}
+
+#root *::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+#root *::-webkit-scrollbar-track {
+  background: #0A1726;
+}
+
+#root *::-webkit-scrollbar-thumb {
+  background: #38536C;
+  border-radius: 20px;
+}
+
+#root *::-webkit-scrollbar-thumb:hover {
+  background: #43D6C1;
+}
+
+/* 22. RESPONSIVE */
+
+@media (max-width: 768px) {
+  #root .app-sidebar,
+  #root .sidebar {
+    background-color: #091727 !important;
+  }
+}
+
+/* 23. PRINT */
+
+@media print {
+  body,
+  #root {
+    background: white !important;
+    color: black !important;
+  }
+}
+
+/* =====================================================
+   PREVENTA — MAP AND LOCATION DROPDOWN LAYERING FIX
+===================================================== */
+
+/* Keep the top navigation above every page and map */
+#root header.sticky.top-0 {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10000 !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+}
+
+/* Keep the topbar controls above the page */
+#root header.sticky.top-0 > div:last-child {
+  position: relative !important;
+  z-index: 10001 !important;
+  overflow: visible !important;
+}
+
+/* Give the location selector its own higher layer */
+#root header.sticky.top-0 > div:last-child > div:first-child {
+  position: relative !important;
+  z-index: 10002 !important;
+  overflow: visible !important;
+}
+
+/* Location dropdown menus must stay above Leaflet */
+#root header.sticky.top-0 [role="listbox"],
+#root header.sticky.top-0 [role="menu"],
+#root header.sticky.top-0 [role="option"],
+#root header.sticky.top-0 [class*="dropdown"],
+#root header.sticky.top-0 [class*="Dropdown"],
+#root header.sticky.top-0 [class*="popover"],
+#root header.sticky.top-0 [class*="Popover"],
+#root header.sticky.top-0 [class*="menu"] {
+  z-index: 10010 !important;
+}
+
+/* Keep the map in its own isolated stacking context */
+#root .leaflet-container {
+  position: relative !important;
+  z-index: 0 !important;
+  isolation: isolate !important;
+}
+
+/* Keep Leaflet controls inside the map layer */
+#root .leaflet-pane {
+  z-index: 400 !important;
+}
+
+#root .leaflet-top,
+#root .leaflet-bottom,
+#root .leaflet-control-container {
+  z-index: 500 !important;
+}
+
+/* Ensure map sections cannot cover the topbar */
+#root .leaflet-container,
+#root .leaflet-container * {
+  pointer-events: auto;
+}
+
+/* Prevent page sections from creating an unexpectedly
+   higher stacking context than the navigation */
+#root main {
+  position: relative;
+  z-index: 0;
+}
+
+/* Dropdown should remain fully visible */
+#root header.sticky.top-0,
+#root header.sticky.top-0 > div,
+#root header.sticky.top-0 > div > div {
+  overflow: visible !important;
+}
+
+/* =====================================================
+   PREVENTA — SNOWFALL WARNING BOX CONTRAST FIX
+===================================================== */
+
+/* Warning panel background and border */
+#root .border-amber-200.bg-amber-50 {
+  background: #382B17 !important;
+  border: 1px solid #D9AD50 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Make the warning text readable */
+#root .border-amber-200.bg-amber-50 p,
+#root .border-amber-200.bg-amber-50 span {
+  color: #FFE5AE !important;
+  font-size: 13px !important;
+  line-height: 1.8 !important;
+  font-weight: 500 !important;
+}
+
+/* Improve amber warning labels across the app */
+#root .text-amber-900,
+#root .text-amber-800,
+#root .text-amber-700 {
+  color: #FFD98A !important;
+}
+
+/* Improve warning icon visibility */
+#root .border-amber-200.bg-amber-50 svg {
+  color: #F0C36D !important;
+}
+
+/* Keep warning panel spacing consistent */
+#root .border-amber-200.bg-amber-50 {
+  padding: 16px !important;
+}
+
+/* ============================================================
+   PREVENTA — EMERGENCY SHELTER PAGE DARK THEME FIX
+   ============================================================ */
+
+/* Main shelter page panels and cards */
+#root main article,
+#root main [class~="bg-white"],
+#root main [class~="bg-white/95"],
+#root main [class~="bg-[#FFFFFF]"],
+#root main [class~="bg-[#F7FAFC]"],
+#root main [class~="bg-[#F8FAFC]"],
+#root main [class~="bg-gray-50"],
+#root main [class~="bg-slate-50"] {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+/* Main page title */
+#root main h1,
+#root main h2,
+#root main h3,
+#root main h4 {
+  color: #EDF4FC !important;
+}
+
+/* Fix old dark text colours */
+#root main [class*="text-[#19343B]"],
+#root main [class*="text-[#344F56]"],
+#root main [class*="text-gray-900"],
+#root main [class*="text-slate-900"] {
+  color: #EDF4FC !important;
+}
+
+#root main [class*="text-[#526A78]"],
+#root main [class*="text-[#647B89]"],
+#root main [class*="text-gray-600"],
+#root main [class*="text-slate-600"] {
+  color: #B7C6D7 !important;
+}
+
+#root main [class*="text-[#718691]"],
+#root main [class*="text-[#82969A]"],
+#root main [class*="text-gray-500"] {
+  color: #91A5BA !important;
+}
+
+/* Shelter KPI cards */
+#root main article p,
+#root main article span,
+#root main article label {
+  color: #B7C6D7;
+}
+
+/* Keep important KPI numbers visible */
+#root main article .text-cyan-500,
+#root main article .text-cyan-400 {
+  color: #43D6C1 !important;
+}
+
+#root main article .text-emerald-600,
+#root main article .text-green-600 {
+  color: #55D6A2 !important;
+}
+
+#root main article .text-orange-500 {
+  color: #F29B72 !important;
+}
+
+/* Occupancy and availability panels */
+#root main [class*="rounded-xl"],
+#root main [class*="rounded-lg"] {
+  border-color: #263B50;
+}
+
+/* Preserve readable status indicators */
+#root main [class*="bg-green-50"],
+#root main [class*="bg-emerald-50"] {
+  background-color: #123A32 !important;
+}
+
+#root main [class*="bg-yellow-50"],
+#root main [class*="bg-amber-50"] {
+  background-color: #40331D !important;
+}
+
+#root main [class*="bg-red-50"] {
+  background-color: #42252D !important;
+}
+
+/* Shelter directory cards */
+#root main button[class*="bg-white"],
+#root main button[class*="bg-[#F7FAFC]"],
+#root main button[class*="bg-[#F8FAFC]"] {
+  background-color: #102337 !important;
+  border-color: #30475D !important;
+  color: #EDF4FC !important;
+}
+
+#root main button[class*="bg-white"]:hover,
+#root main button[class*="bg-[#F7FAFC]"]:hover {
+  background-color: #1C344B !important;
+  border-color: #43D6C1 !important;
+}
+
+/* Filters and dropdowns */
+#root main select,
+#root main input {
+  background-color: #0D1C2D !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+#root main select option {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+/* Shelter page separators */
+#root main hr,
+#root main [class*="border-[#D8E4EC]"],
+#root main [class*="border-[#E3EAF0]"] {
+  border-color: #263B50 !important;
+}
+
+/* IMPORTANT:
+   Do not apply dark backgrounds to external map tiles.
+   Keep the actual Leaflet map imagery intact. */
+
+#root main .leaflet-container {
+  background-color: #0A1726 !important;
+}
+
+#root main .leaflet-tile {
+  filter: none !important;
+}
+
+/* ============================================================
+   PREVENTA — EMERGENCY SHELTERS
+   COMPLETE MIDNIGHT NAVY THEME OVERRIDE
+============================================================ */
+
+/* 1. Shelter page panels and cards */
+#root [class*="bg-white"],
+#root [class*="bg-[#FFFFFF]"],
+#root [class*="bg-[#F7FAFC]"],
+#root [class*="bg-[#F8FAFC]"],
+#root [class*="bg-[#F5F9FC]"],
+#root [class*="bg-[#F3F8FB]"],
+#root [class*="bg-[#EAF2F7]"] {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+/* 2. Override white inline backgrounds */
+#root [style*="background: white" i],
+#root [style*="background-color: white" i],
+#root [style*="background: #fff" i],
+#root [style*="background-color: #fff" i],
+#root [style*="background: rgb(255, 255, 255)" i],
+#root [style*="background-color: rgb(255, 255, 255)" i] {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #263B50 !important;
+}
+
+/* 3. KPI cards */
+#root [class*="bg-white"] h1,
+#root [class*="bg-white"] h2,
+#root [class*="bg-white"] h3,
+#root [class*="bg-white"] p,
+#root [class*="bg-white"] span {
+  color: #EDF4FC;
+}
+
+/* 4. KPI descriptions */
+#root [class*="bg-white"] p[class*="text-gray"],
+#root [class*="bg-white"] p[class*="text-[#718691]"],
+#root [class*="bg-white"] p[class*="text-[#82969A]"] {
+  color: #91A5BA !important;
+}
+
+/* 5. Occupancy overview */
+#root [class*="bg-white"] [class*="bg-gray"],
+#root [class*="bg-white"] [class*="bg-[#F7FAFC]"] {
+  background-color: #102337 !important;
+  border-color: #30475D !important;
+}
+
+/* 6. Shelter directory cards */
+#root [class*="shadow"] [class*="bg-white"],
+#root [class*="rounded-xl"][class*="bg-white"],
+#root [class*="rounded-lg"][class*="bg-white"] {
+  background-color: #102337 !important;
+  border-color: #30475D !important;
+  color: #EDF4FC !important;
+}
+
+/* 7. Shelter names */
+#root [class*="bg-white"] h3,
+#root [class*="bg-white"] h4,
+#root [class*="text-[#19343B]"],
+#root [class*="text-[#344F56]"] {
+  color: #EDF4FC !important;
+}
+
+/* 8. Address and secondary information */
+#root [class*="text-[#526A78]"],
+#root [class*="text-[#647B89]"],
+#root [class*="text-[#718691]"],
+#root [class*="text-[#82969A]"] {
+  color: #B7C6D7 !important;
+}
+
+/* 9. Teal highlights */
+#root [class*="text-cyan-500"],
+#root [class*="text-cyan-400"],
+#root [class*="text-[#087F83]"] {
+  color: #43D6C1 !important;
+}
+
+/* 10. Availability status */
+#root [class*="bg-green-50"],
+#root [class*="bg-emerald-50"] {
+  background-color: #123A32 !important;
+}
+
+#root [class*="bg-yellow-50"],
+#root [class*="bg-amber-50"] {
+  background-color: #40331D !important;
+}
+
+#root [class*="bg-red-50"] {
+  background-color: #42252D !important;
+}
+
+/* 11. Availability status text */
+#root [class*="text-green-700"],
+#root [class*="text-emerald-700"] {
+  color: #73E0AF !important;
+}
+
+#root [class*="text-yellow-700"],
+#root [class*="text-amber-700"] {
+  color: #F0C36D !important;
+}
+
+#root [class*="text-red-700"] {
+  color: #FF999E !important;
+}
+
+/* 12. Occupancy progress tracks */
+#root [class*="rounded-full"][class*="bg-gray-"],
+#root [class*="rounded-full"][class*="bg-[#E"] {
+  background-color: #263B50 !important;
+}
+
+/* 13. Directory filters */
+#root select,
+#root input {
+  background-color: #0D1C2D !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+#root select option {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+/* 14. Borders and separators */
+#root [class*="border-[#D8E4EC]"],
+#root [class*="border-[#E3EAF0]"],
+#root [class*="border-[#DCE7EE]"] {
+  border-color: #30475D !important;
+}
+
+/* 15. Shelter cards hover */
+#root [class*="cursor-pointer"]:hover,
+#root button[class*="rounded-xl"]:hover {
+  border-color: #43D6C1 !important;
+}
+
+/* 16. Keep OpenStreetMap tiles in their original colours */
+#root .leaflet-tile {
+  filter: none !important;
+}
+
+#root .leaflet-container {
+  background-color: #0A1726 !important;
+}
+
+#root .leaflet-popup-content-wrapper,
+#root .leaflet-popup-tip {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+/* ============================================================
+   PREVENTA — FINAL EMERGENCY SHELTER DARK THEME
+   Route-specific styling. Map tiles remain light.
+============================================================ */
+
+/* Detect when Emergency Shelters is the active page */
+#root:has(a[href="/emergency-shelters"][aria-current="page"]) {
+  --shelter-bg: #071321;
+  --shelter-panel: #14263A;
+  --shelter-card: #102337;
+  --shelter-hover: #1C344B;
+  --shelter-border: #30475D;
+  --shelter-text: #EDF4FC;
+  --shelter-secondary: #B7C6D7;
+  --shelter-muted: #91A5BA;
+  --shelter-teal: #43D6C1;
+}
+
+/* Main content background */
+#root:has(a[href="/emergency-shelters"][aria-current="page"]) main {
+  background: #071321 !important;
+  color: #EDF4FC !important;
+}
+
+/* ALL previously light cards and surfaces */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-white"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-[#FFFFFF]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-[#F7FAFC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-[#F8FAFC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-[#F5F9FC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-[#F3F8FB]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-gray-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-slate-50"] {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #30475D !important;
+}
+
+/* Inline white backgrounds */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [style*="#fff" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [style*="#ffffff" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [style*="255, 255, 255"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [style*="background-color: white" i] {
+  background-color: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+/* Main page typography */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main h1,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main h2,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main h3,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main h4 {
+  color: #EDF4FC !important;
+}
+
+/* Card headings and shelter names */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#19343B]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#344F56]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-gray-900"] {
+  color: #EDF4FC !important;
+}
+
+/* Secondary text */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#526A78]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#647B89]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#718691]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-[#82969A]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-gray-500"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-gray-600"] {
+  color: #B7C6D7 !important;
+}
+
+/* KPI accent colours */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-cyan-"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-teal-"] {
+  color: #43D6C1 !important;
+}
+
+/* Available status */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-green-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-emerald-50"] {
+  background: #123A32 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-green-700"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-emerald-700"] {
+  color: #73E0AF !important;
+}
+
+/* Limited status */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-yellow-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-amber-50"] {
+  background: #40331D !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-yellow-700"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-amber-700"] {
+  color: #F0C36D !important;
+}
+
+/* Full status */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="bg-red-50"] {
+  background: #42252D !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="text-red-700"] {
+  color: #FF999E !important;
+}
+
+/* Directory cards */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main button[class*="rounded"] {
+  background: #102337 !important;
+  color: #EDF4FC !important;
+  border-color: #30475D !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main button[class*="rounded"]:hover {
+  background: #1C344B !important;
+  border-color: #43D6C1 !important;
+}
+
+/* Filters */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main select,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main input {
+  background: #0D1C2D !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main option {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+/* Panel borders */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="border-[#D8E4EC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="border-[#E3EAF0]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main [class*="border-[#DCE7EE]"] {
+  border-color: #30475D !important;
+}
+
+/* Map frame dark, geographical map tiles unchanged */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main .leaflet-container {
+  background: #0A1726 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main .leaflet-tile {
+  filter: none !important;
+}
+
+/* Map popup and controls */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main .leaflet-popup-content-wrapper,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main .leaflet-popup-tip {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+main .leaflet-bar a {
+  background: #14263A !important;
+  color: #43D6C1 !important;
+  border-color: #30475D !important;
+}
+
+/* ============================================================
+   PREVENTA — EMERGENCY SHELTER FINAL VISUAL CORRECTION
+   All cards dark. Map geography remains light.
+============================================================ */
+
+/* Apply only while Emergency Shelters is active */
+#root:has(a[href="/emergency-shelters"][aria-current="page"]) {
+  --sh-bg: #071321;
+  --sh-panel: #14263A;
+  --sh-card: #102337;
+  --sh-hover: #1C344B;
+  --sh-border: #30475D;
+  --sh-white: #F0F6FF;
+  --sh-text: #DCE8F5;
+  --sh-muted: #AFC2D6;
+  --sh-teal: #43D6C1;
+}
+
+/* PAGE BACKGROUND */
+#root:has(a[href="/emergency-shelters"][aria-current="page"]) {
+  background: #071321 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"]) > * {
+  background-color: transparent;
+}
+
+/* ALL WHITE KPI CARDS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-white"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-white/95"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-white/90"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-[#FFFFFF]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-[#F7FAFC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-[#F8FAFC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-[#F5F9FC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-gray-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class~="bg-slate-50"] {
+  background: #14263A !important;
+  border-color: #30475D !important;
+  color: #F0F6FF !important;
+}
+
+/* INLINE WHITE BACKGROUNDS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[style*="background: white" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[style*="background-color: white" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[style*="background: #fff" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[style*="background-color: #fff" i],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[style*="255, 255, 255"] {
+  background: #14263A !important;
+  border-color: #30475D !important;
+  color: #F0F6FF !important;
+}
+
+/* KPI LABELS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#718691]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#82969A]"] {
+  color: #AFC2D6 !important;
+}
+
+/* KPI HEADINGS AND NUMBERS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#19343B]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#344F56]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-gray-900"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-slate-900"] {
+  color: #F0F6FF !important;
+}
+
+/* OTHER DESCRIPTION TEXT */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#526A78]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-[#647B89]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-gray-600"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-gray-500"] {
+  color: #B7C6D7 !important;
+}
+
+/* FORCE SECTION TITLES TO BE READABLE */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+h1,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+h2,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+h3,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+h4 {
+  color: #F0F6FF !important;
+  opacity: 1 !important;
+}
+
+/* KPI ACCENT COLOURS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-cyan-"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-teal-"] {
+  color: #43D6C1 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-emerald-"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-green-"] {
+  color: #64DDA9 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="text-orange-"] {
+  color: #FFAD7A !important;
+}
+
+/* OCCUPANCY OVERVIEW */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-[#F7FAFC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-[#F8FAFC]"] {
+  background: #102337 !important;
+}
+
+/* AVAILABILITY SUMMARY - DARK GREEN */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-green-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-emerald-50"] {
+  background: #123A32 !important;
+  border-color: #28664F !important;
+}
+
+/* LIMITED - DARK AMBER */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-yellow-50"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-amber-50"] {
+  background: #40331D !important;
+  border-color: #80632F !important;
+}
+
+/* FULL - DARK RED */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="bg-red-50"] {
+  background: #42252D !important;
+  border-color: #80414A !important;
+}
+
+/* SHELTER DIRECTORY */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+button[class*="rounded"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="shelter-card"] {
+  background: #102337 !important;
+  border-color: #30475D !important;
+  color: #F0F6FF !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+button[class*="rounded"]:hover {
+  background: #1C344B !important;
+  border-color: #43D6C1 !important;
+}
+
+/* SHELTER NAME TEXT */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+button h3,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+button h4,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+button [class*="text-white"] {
+  color: #F0F6FF !important;
+  opacity: 1 !important;
+}
+
+/* FILTERS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+select,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+input {
+  background: #0D1C2D !important;
+  color: #EDF4FC !important;
+  border-color: #38536C !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+option {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+}
+
+/* CARD BORDERS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="border-[#D8E4EC]"],
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+[class*="border-[#E3EAF0]"] {
+  border-color: #30475D !important;
+}
+
+/* MAP FRAME DARK, MAP TILES LIGHT */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+.leaflet-container {
+  background: #0A1726 !important;
+}
+
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+.leaflet-tile {
+  filter: none !important;
+}
+
+/* MAP POPUPS */
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+.leaflet-popup-content-wrapper,
+#root:has(a[href="/emergency-shelters"][aria-current="page"])
+.leaflet-popup-tip {
+  background: #14263A !important;
+  color: #EDF4FC !important;
+  border-color: #30475D !important;
+}
+
+

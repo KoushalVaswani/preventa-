@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 
@@ -16,7 +17,6 @@ import {
 import 'leaflet/dist/leaflet.css'
 
 import {
-  Activity,
   Building2,
   Hospital,
   Flame,
@@ -56,6 +56,19 @@ interface EmergencyFacility {
   osmId: number
 }
 
+interface OverpassResponse {
+  elements?: OverpassElement[]
+  osm3s?: {
+    timestamp_osm_base?: string
+  }
+  remark?: string
+}
+
+interface FacilityQueryResult {
+  facilities: EmergencyFacility[]
+  osmDataUpdatedAt: string | null
+}
+
 interface OverpassElement {
   type: string
   id: number
@@ -77,12 +90,15 @@ const SEARCH_RADIUS = 25000
 const OVERPASS_ENDPOINTS = [
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ]
 
 const TILE_URL =
   'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
-const AUTO_REFRESH_INTERVAL = 6 * 60 * 60 * 1000
+// Refresh the directory periodically. OpenStreetMap is community data, not a dispatch feed.
+const AUTO_REFRESH_INTERVAL = 15 * 60 * 1000
+const REQUEST_TIMEOUT_MS = 26000
 
 // ======================================================
 // DISTANCE CALCULATION
@@ -271,83 +287,76 @@ function normalizeFacilities(
 async function requestFacilities(
   latitude: number,
   longitude: number
-): Promise<EmergencyFacility[]> {
+): Promise<FacilityQueryResult> {
+  // Restrict the response to named facilities because unnamed records are
+  // discarded by normalizeFacilities anyway. nwr covers nodes, ways and relations.
   const query = `
-[out:json][timeout:30];
+[out:json][timeout:20];
 (
-  node(around:${SEARCH_RADIUS},${latitude},${longitude})["amenity"~"hospital|clinic|doctors|fire_station|police|pharmacy"];
-  way(around:${SEARCH_RADIUS},${latitude},${longitude})["amenity"~"hospital|clinic|doctors|fire_station|police|pharmacy"];
-  relation(around:${SEARCH_RADIUS},${latitude},${longitude})["amenity"~"hospital|clinic|doctors|fire_station|police|pharmacy"];
-
-  node(around:${SEARCH_RADIUS},${latitude},${longitude})["emergency"~"shelter|assembly_point|social_facility|rescue_station|rescue"];
-  way(around:${SEARCH_RADIUS},${latitude},${longitude})["emergency"~"shelter|assembly_point|social_facility|rescue_station|rescue"];
-  relation(around:${SEARCH_RADIUS},${latitude},${longitude})["emergency"~"shelter|assembly_point|social_facility|rescue_station|rescue"];
+  nwr(around:${SEARCH_RADIUS},${latitude},${longitude})["amenity"~"hospital|clinic|doctors|fire_station|police|pharmacy"]["name"];
+  nwr(around:${SEARCH_RADIUS},${latitude},${longitude})["emergency"~"shelter|assembly_point|social_facility|rescue_station|rescue"]["name"];
 );
 out center tags;
 `
 
-  let lastError: Error | null = null
+  const failures: string[] = []
 
   for (const endpoint of OVERPASS_ENDPOINTS) {
     const controller = new AbortController()
+    let timedOut = false
 
-    const timeout = window.setTimeout(
-      () => controller.abort(),
-      35000
-    )
+    const timeout = window.setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, REQUEST_TIMEOUT_MS)
 
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Content-Type':
-            'application/x-www-form-urlencoded;charset=UTF-8',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
           Accept: 'application/json',
         },
-        body: new URLSearchParams({
-          data: query,
-        }).toString(),
+        body: new URLSearchParams({ data: query }).toString(),
         signal: controller.signal,
       })
 
       if (!response.ok) {
-        throw new Error(
-          `OpenStreetMap request failed: HTTP ${response.status}`
-        )
+        throw new Error(`HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`)
       }
 
-      const data = await response.json()
+      const data = (await response.json()) as OverpassResponse
+
+      if (data.remark) {
+        throw new Error(data.remark)
+      }
 
       if (!Array.isArray(data.elements)) {
-        throw new Error(
-          'OpenStreetMap returned an invalid response.'
-        )
+        throw new Error('The map provider returned an invalid facility response.')
       }
 
-      return normalizeFacilities(
-        data.elements,
-        latitude,
-        longitude
-      )
+      return {
+        facilities: normalizeFacilities(data.elements, latitude, longitude),
+        osmDataUpdatedAt: data.osm3s?.timestamp_osm_base || null,
+      }
     } catch (error) {
-      lastError =
-        error instanceof Error
-          ? error
-          : new Error('Facility request failed.')
+      const detail = timedOut
+        ? `request timed out after ${Math.round(REQUEST_TIMEOUT_MS / 1000)} seconds`
+        : error instanceof Error
+          ? error.message
+          : 'network request failed'
 
-      console.warn(
-        `Overpass endpoint failed: ${endpoint}`,
-        lastError
-      )
+      failures.push(`${new URL(endpoint).hostname}: ${detail}`)
+      console.warn(`[PREVENTA] Overpass provider failed: ${endpoint} — ${detail}`)
     } finally {
       window.clearTimeout(timeout)
     }
   }
 
-  throw lastError ||
-    new Error('All facility data providers are unavailable.')
+  throw new Error(
+    `All OpenStreetMap data providers are temporarily unavailable. ${failures.join(' · ')}`
+  )
 }
-
 // ======================================================
 // HELPERS
 // ======================================================
@@ -355,25 +364,25 @@ out center tags;
 function getFacilityColor(type: string): string {
   switch (type) {
     case 'Hospital':
-      return '#356FAD'
+      return '#6FA8E8'
 
     case 'Clinic':
-      return '#087F83'
+      return '#43D6C1'
 
     case 'Fire Station':
-      return '#D97745'
+      return '#F19B69'
 
     case 'Police':
-      return '#6176B9'
+      return '#A5B4FC'
 
     case 'Shelter':
-      return '#168C63'
+      return '#64DDA9'
 
     case 'Pharmacy':
-      return '#8173BC'
+      return '#B9A7F5'
 
     default:
-      return '#087F83'
+      return '#43D6C1'
   }
 }
 
@@ -432,9 +441,9 @@ const MetricCard: React.FC<{
   icon,
   color,
 }) => (
-  <article className="min-w-0 rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm transition hover:shadow-md">
+  <article className="min-w-0 rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm transition hover:border-[#43D6C1]/60 hover:shadow-lg">
     <div className="flex items-center justify-between gap-3">
-      <p className="text-xs font-semibold text-[#718691]">
+      <p className="text-xs font-semibold text-[#AFC2D6]">
         {title}
       </p>
 
@@ -443,11 +452,11 @@ const MetricCard: React.FC<{
       </span>
     </div>
 
-    <p className="mt-3 text-3xl font-extrabold text-[#19343B]">
+    <p className="mt-3 text-3xl font-extrabold text-[#F0F6FF]">
       {value}
     </p>
 
-    <p className="mt-1 text-[10px] text-[#82969A]">
+    <p className="mt-1 text-[10px] text-[#91A5BA]">
       Community-mapped records
     </p>
   </article>
@@ -470,6 +479,15 @@ const EmergencyServices: React.FC = () => {
   const [lastUpdated, setLastUpdated] =
     useState<string | null>(null)
 
+  const [osmDataUpdatedAt, setOsmDataUpdatedAt] =
+    useState<string | null>(null)
+
+  const [lastUpdateSummary, setLastUpdateSummary] =
+    useState('Waiting for the first directory refresh.')
+
+  const requestSequenceRef = useRef(0)
+  const initialLoadCompletedRef = useRef(false)
+
   const [searchTerm, setSearchTerm] = useState('')
 
   const [category, setCategory] = useState('all')
@@ -483,53 +501,57 @@ const EmergencyServices: React.FC = () => {
 
   const loadDirectory = useCallback(
     async (manual = false) => {
+      const requestId = ++requestSequenceRef.current
       setError(null)
 
-      if (manual) {
+      if (initialLoadCompletedRef.current) {
         setRefreshing(true)
       } else {
         setLoading(true)
       }
 
       try {
-        const result = await requestFacilities(
-          location.lat,
-          location.lon
-        )
+        const result = await requestFacilities(location.lat, location.lon)
 
-        setFacilities(result)
+        // Ignore a slower response if a newer refresh has already started.
+        if (requestId !== requestSequenceRef.current) return
+
+        setFacilities(result.facilities)
         setLastUpdated(new Date().toISOString())
-
-        console.info(
-          '[PREVENTA EMERGENCY SERVICES]',
-          {
-            location: location.name,
-            records: result.length,
-          }
+        setOsmDataUpdatedAt(result.osmDataUpdatedAt)
+        setLastUpdateSummary(
+          result.facilities.length > 0
+            ? `${result.facilities.length} named facilities retrieved from OpenStreetMap for ${location.name}.`
+            : `The provider responded, but no named facilities were mapped within ${SEARCH_RADIUS / 1000} km of ${location.name}.`
         )
+
+        console.info('[PREVENTA EMERGENCY SERVICES]', {
+          location: location.name,
+          records: result.facilities.length,
+          osmDataUpdatedAt: result.osmDataUpdatedAt,
+        })
       } catch (err) {
-        console.error(
-          'Facility directory error:',
-          err
-        )
+        if (requestId !== requestSequenceRef.current) return
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Emergency facility data could not be retrieved.'
+        console.error('Facility directory refresh failed:', err)
+        const message = err instanceof Error
+          ? err.message
+          : 'Emergency facility data could not be retrieved.'
+
+        setError(message)
+        setLastUpdateSummary(
+          'The latest refresh failed. Previously loaded results are kept when available.'
         )
       } finally {
-        setLoading(false)
-        setRefreshing(false)
+        if (requestId === requestSequenceRef.current) {
+          initialLoadCompletedRef.current = true
+          setLoading(false)
+          setRefreshing(false)
+        }
       }
     },
-    [
-      location.lat,
-      location.lon,
-      location.name,
-    ]
+    [location.lat, location.lon, location.name]
   )
-
   // ====================================================
   // INITIAL LOAD AND LOCATION CHANGES
   // ====================================================
@@ -537,10 +559,16 @@ const EmergencyServices: React.FC = () => {
   useEffect(() => {
     setFacilities([])
     setLastUpdated(null)
+    setOsmDataUpdatedAt(null)
     setSelectedFacility(null)
+    setError(null)
+    initialLoadCompletedRef.current = false
 
     void loadDirectory()
 
+    return () => {
+      requestSequenceRef.current += 1
+    }
   }, [loadDirectory])
 
   // ====================================================
@@ -606,7 +634,37 @@ const EmergencyServices: React.FC = () => {
   // ====================================================
 
   return (
-    <div className="w-full min-w-0 space-y-5 pb-10">
+    <div className="preventa-emergency-services w-full min-w-0 space-y-5 pb-10">
+      <style>{`
+        .preventa-emergency-services .leaflet-popup-content-wrapper,
+        .preventa-emergency-services .leaflet-popup-tip {
+          background: #102337;
+          color: #F0F6FF;
+          border: 1px solid #30475D;
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+        .preventa-emergency-services .leaflet-popup-content {
+          color: #F0F6FF;
+          margin: 12px 14px;
+        }
+        .preventa-emergency-services .leaflet-popup-content strong {
+          color: #F0F6FF;
+        }
+        .preventa-emergency-services .leaflet-popup-content p {
+          color: #B7C6D7;
+          margin-top: 4px;
+        }
+        .preventa-emergency-services .leaflet-popup-close-button {
+          color: #91A5BA !important;
+        }
+        .preventa-emergency-services .leaflet-control-attribution {
+          background: rgba(7, 19, 33, 0.82);
+          color: #B7C6D7;
+        }
+        .preventa-emergency-services .leaflet-control-attribution a {
+          color: #43D6C1;
+        }
+      `}</style>
 
       {/* ==============================================
           PAGE HEADER
@@ -614,11 +672,11 @@ const EmergencyServices: React.FC = () => {
 
       <section className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#19343B] md:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#F0F6FF] md:text-3xl">
             Emergency Services
           </h1>
 
-          <p className="mt-2 text-sm text-[#647B89]">
+          <p className="mt-2 text-sm text-[#B7C6D7]">
             Mapped emergency facilities near {location.name}, {location.state}
           </p>
         </div>
@@ -626,7 +684,7 @@ const EmergencyServices: React.FC = () => {
         <button
           type="button"
           onClick={() => void loadDirectory(true)}
-          disabled={refreshing}
+          disabled={loading || refreshing}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087F83] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06666B] disabled:opacity-60"
         >
           <RefreshCw
@@ -642,18 +700,18 @@ const EmergencyServices: React.FC = () => {
           EMERGENCY CALL BANNER
           ============================================== */}
 
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-red-200 bg-[#FFF2F2] p-5 md:flex-row md:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-red-900/60 bg-[#301E2A] p-5 md:flex-row md:items-center">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-red-600">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#14263A] text-red-600">
             <AlertCircle size={25} />
           </div>
 
           <div>
-            <h2 className="text-sm font-bold text-[#8F2525]">
+            <h2 className="text-sm font-bold text-[#FFB4B8]">
               India Emergency Response Support System
             </h2>
 
-            <p className="mt-1 text-xs leading-5 text-[#9C4545]">
+            <p className="mt-1 text-xs leading-5 text-[#F3A4A8]">
               For immediate police, fire or medical emergencies,
               dial the nationwide emergency number.
             </p>
@@ -669,7 +727,46 @@ const EmergencyServices: React.FC = () => {
         </a>
       </section>
 
-      {/* THE EMPTY YELLOW WARNING BANNER HAS BEEN REMOVED */}
+      {/* ==============================================
+          LIVE DIRECTORY UPDATE STATUS
+          ============================================== */}
+
+      <section className="rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+          <div className="flex items-start gap-3">
+            <span className="mt-1 flex h-3 w-3 shrink-0 rounded-full bg-[#43D6C1] shadow-[0_0_12px_rgba(67,214,193,0.7)]" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-bold text-[#F0F6FF]">Live Directory Updates</h2>
+                <span className="rounded-full border border-[#2C6966] bg-[#123A3D] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#43D6C1]">
+                  {loading ? 'Connecting' : refreshing ? 'Refreshing' : error ? 'Last refresh failed' : 'Auto-refresh enabled'}
+                </span>
+              </div>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-[#AFC2D6]">
+                Facility listings are queried from OpenStreetMap and refreshed every 15 minutes. This is community-mapped directory data, not a live emergency dispatch or facility-availability feed.
+              </p>
+              <p className="mt-2 text-xs text-[#43D6C1]">{lastUpdateSummary}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:min-w-[390px]">
+            <div className="rounded-xl border border-[#30475D] bg-[#102337] px-3 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#91A5BA]">Last checked</p>
+              <p className="mt-1 text-xs font-semibold text-[#F0F6FF]">{formatDate(lastUpdated)}</p>
+            </div>
+            <div className="rounded-xl border border-[#30475D] bg-[#102337] px-3 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#91A5BA]">OSM data timestamp</p>
+              <p className="mt-1 text-xs font-semibold text-[#F0F6FF]">{formatDate(osmDataUpdatedAt)}</p>
+            </div>
+          </div>
+        </div>
+
+        {error && facilities.length > 0 && (
+          <div className="mt-4 rounded-xl border border-[#72552B] bg-[#302A21] px-4 py-3 text-xs leading-5 text-[#F0C36D]">
+            The latest refresh could not complete. Your previous results are still displayed. {error}
+          </div>
+        )}
+      </section>
 
       {/* ==============================================
           FACILITY METRICS
@@ -680,28 +777,28 @@ const EmergencyServices: React.FC = () => {
           title="Mapped Hospitals"
           value={loading ? 0 : hospitalCount}
           icon={<Hospital size={21} />}
-          color="#356FAD"
+          color="#6FA8E8"
         />
 
         <MetricCard
           title="Mapped Clinics"
           value={loading ? 0 : clinicCount}
           icon={<Building2 size={21} />}
-          color="#087F83"
+          color="#43D6C1"
         />
 
         <MetricCard
           title="Fire Stations"
           value={loading ? 0 : fireCount}
           icon={<Flame size={21} />}
-          color="#D97745"
+          color="#F19B69"
         />
 
         <MetricCard
           title="Police Facilities"
           value={loading ? 0 : policeCount}
           icon={<Shield size={21} />}
-          color="#6176B9"
+          color="#A5B4FC"
         />
       </section>
 
@@ -709,18 +806,18 @@ const EmergencyServices: React.FC = () => {
           SEARCH AND FILTERS
           ============================================== */}
 
-      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 
           <div>
-            <label className="mb-2 block text-xs font-semibold text-[#647B89]">
+            <label className="mb-2 block text-xs font-semibold text-[#B7C6D7]">
               Search facilities
             </label>
 
-            <div className="flex items-center gap-2 rounded-xl border border-[#D8E4EC] bg-[#F7FAFC] px-3 py-3">
+            <div className="flex items-center gap-2 rounded-xl border border-[#30475D] bg-[#102337] px-3 py-3">
               <Search
                 size={17}
-                className="shrink-0 text-[#82969A]"
+                className="shrink-0 text-[#91A5BA]"
               />
 
               <input
@@ -730,7 +827,7 @@ const EmergencyServices: React.FC = () => {
                   setSearchTerm(event.target.value)
                 }
                 placeholder="Search hospital, police, clinic..."
-                className="w-full min-w-0 bg-transparent text-sm text-[#19343B] outline-none placeholder:text-[#82969A]"
+                className="w-full min-w-0 bg-transparent text-sm text-[#F0F6FF] outline-none placeholder:text-[#91A5BA]"
               />
 
               {searchTerm && (
@@ -738,7 +835,7 @@ const EmergencyServices: React.FC = () => {
                   type="button"
                   onClick={() => setSearchTerm('')}
                   aria-label="Clear search"
-                  className="text-[#82969A] hover:text-[#087F83]"
+                  className="text-[#91A5BA] hover:text-[#43D6C1]"
                 >
                   <X size={16} />
                 </button>
@@ -747,7 +844,7 @@ const EmergencyServices: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-semibold text-[#647B89]">
+            <label className="mb-2 block text-xs font-semibold text-[#B7C6D7]">
               Facility category
             </label>
 
@@ -756,7 +853,7 @@ const EmergencyServices: React.FC = () => {
               onChange={event =>
                 setCategory(event.target.value)
               }
-              className="w-full rounded-xl border border-[#D8E4EC] bg-[#F7FAFC] px-3 py-3 text-sm text-[#19343B] outline-none focus:border-[#087F83]"
+              className="w-full rounded-xl border border-[#30475D] bg-[#102337] px-3 py-3 text-sm text-[#F0F6FF] outline-none focus:border-[#43D6C1]"
             >
               <option value="all">All Categories</option>
               <option value="Hospital">Hospitals</option>
@@ -776,24 +873,24 @@ const EmergencyServices: React.FC = () => {
           NEARBY FACILITY MAP
           ============================================== */}
 
-      <section className="overflow-hidden rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#19343B]">
+            <h2 className="text-lg font-bold text-[#F0F6FF]">
               Nearby Facility Map
             </h2>
 
-            <p className="mt-1 text-xs text-[#82969A]">
-              Showing mapped facilities within 25 km
+            <p className="mt-1 text-xs text-[#91A5BA]">
+              Showing named mapped facilities within 25 km
             </p>
           </div>
 
-          <span className="rounded-lg bg-[#E9F6F4] px-3 py-2 text-xs font-semibold text-[#087F83]">
+          <span className="rounded-lg bg-[#123A3D] px-3 py-2 text-xs font-semibold text-[#43D6C1]">
             {loading ? 'Loading...' : `${filteredFacilities.length} results`}
           </span>
         </div>
 
-        <div className="relative h-[480px] overflow-hidden rounded-xl border border-[#D8E4EC] bg-[#EDF4F8]">
+        <div className="relative h-[480px] overflow-hidden rounded-xl border border-[#30475D] bg-[#0A1726]">
 
           <MapContainer
             key={`${location.lat}-${location.lon}`}
@@ -803,7 +900,7 @@ const EmergencyServices: React.FC = () => {
             style={{
               height: '100%',
               width: '100%',
-              background: '#EDF4F8',
+              background: '#0A1726',
             }}
           >
             <TileLayer
@@ -820,7 +917,7 @@ const EmergencyServices: React.FC = () => {
               pathOptions={{
                 color: '#FFFFFF',
                 weight: 3,
-                fillColor: '#356FAD',
+                fillColor: '#6FA8E8',
                 fillOpacity: 1,
               }}
             >
@@ -876,7 +973,7 @@ const EmergencyServices: React.FC = () => {
           {/* MAP LOADING */}
 
           {loading && (
-            <div className="absolute right-4 top-4 z-[500] rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#087F83] shadow">
+            <div className="absolute right-4 top-4 z-[500] rounded-lg bg-[#14263A] px-3 py-2 text-xs font-semibold text-[#43D6C1] shadow">
               <RefreshCw
                 size={13}
                 className="mr-2 inline animate-spin"
@@ -887,18 +984,18 @@ const EmergencyServices: React.FC = () => {
 
           {/* MAP LEGEND */}
 
-          <div className="absolute bottom-4 left-4 z-[400] rounded-xl border border-[#D8E4EC] bg-white/95 p-4 shadow-lg">
-            <p className="mb-3 text-xs font-bold text-[#19343B]">
+          <div className="absolute bottom-4 left-4 z-[400] rounded-xl border border-[#30475D] bg-[#102337]/95 p-4 shadow-lg">
+            <p className="mb-3 text-xs font-bold text-[#F0F6FF]">
               Facility Legend
             </p>
 
             <div className="space-y-2">
               {[
-                { name: 'Hospital', color: '#356FAD' },
-                { name: 'Clinic', color: '#087F83' },
-                { name: 'Fire Station', color: '#D97745' },
-                { name: 'Police', color: '#6176B9' },
-                { name: 'Shelter', color: '#168C63' },
+                { name: 'Hospital', color: '#6FA8E8' },
+                { name: 'Clinic', color: '#43D6C1' },
+                { name: 'Fire Station', color: '#F19B69' },
+                { name: 'Police', color: '#A5B4FC' },
+                { name: 'Shelter', color: '#64DDA9' },
               ].map(item => (
                 <div
                   key={item.name}
@@ -909,7 +1006,7 @@ const EmergencyServices: React.FC = () => {
                     style={{ background: item.color }}
                   />
 
-                  <span className="text-[10px] text-[#526A78]">
+                  <span className="text-[10px] text-[#B7C6D7]">
                     {item.name}
                   </span>
                 </div>
@@ -921,11 +1018,11 @@ const EmergencyServices: React.FC = () => {
         {/* MAP SOURCE */}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[10px] text-[#82969A]">
+          <p className="text-[10px] text-[#91A5BA]">
             © OpenStreetMap contributors
           </p>
 
-          <p className="text-[10px] text-[#82969A]">
+          <p className="text-[10px] text-[#91A5BA]">
             Last updated: {formatDate(lastUpdated)}
           </p>
         </div>
@@ -936,13 +1033,13 @@ const EmergencyServices: React.FC = () => {
           ============================================== */}
 
       {selectedFacility && (
-        <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
                 style={{
-                  background: '#E9F6F4',
+                  background: '#123A3D',
                   color: getFacilityColor(selectedFacility.type),
                 }}
               >
@@ -953,11 +1050,11 @@ const EmergencyServices: React.FC = () => {
               </div>
 
               <div className="min-w-0">
-                <h2 className="break-words text-lg font-bold text-[#19343B]">
+                <h2 className="break-words text-lg font-bold text-[#F0F6FF]">
                   {selectedFacility.name}
                 </h2>
 
-                <p className="mt-1 text-xs text-[#718691]">
+                <p className="mt-1 text-xs text-[#AFC2D6]">
                   {selectedFacility.type}
                 </p>
               </div>
@@ -967,7 +1064,7 @@ const EmergencyServices: React.FC = () => {
               type="button"
               onClick={() => setSelectedFacility(null)}
               aria-label="Close facility details"
-              className="rounded-lg p-2 text-[#82969A] hover:bg-[#F1F6F9]"
+              className="rounded-lg p-2 text-[#91A5BA] hover:bg-[#1C344B]"
             >
               <X size={19} />
             </button>
@@ -975,51 +1072,51 @@ const EmergencyServices: React.FC = () => {
 
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase text-[#82969A]">
+              <p className="text-[10px] font-semibold uppercase text-[#91A5BA]">
                 Address
               </p>
 
-              <p className="mt-1 text-sm text-[#19343B]">
+              <p className="mt-1 text-sm text-[#F0F6FF]">
                 {selectedFacility.address}
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase text-[#82969A]">
+              <p className="text-[10px] font-semibold uppercase text-[#91A5BA]">
                 Distance
               </p>
 
-              <p className="mt-1 text-sm font-semibold text-[#19343B]">
+              <p className="mt-1 text-sm font-semibold text-[#F0F6FF]">
                 {selectedFacility.distance.toFixed(2)} km
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase text-[#82969A]">
+              <p className="text-[10px] font-semibold uppercase text-[#91A5BA]">
                 Phone
               </p>
 
-              <p className="mt-1 text-sm text-[#19343B]">
+              <p className="mt-1 text-sm text-[#F0F6FF]">
                 {selectedFacility.phone || 'Not recorded'}
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase text-[#82969A]">
+              <p className="text-[10px] font-semibold uppercase text-[#91A5BA]">
                 Opening Hours
               </p>
 
-              <p className="mt-1 text-sm text-[#19343B]">
+              <p className="mt-1 text-sm text-[#F0F6FF]">
                 {selectedFacility.openingHours || 'Not recorded'}
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase text-[#82969A]">
+              <p className="text-[10px] font-semibold uppercase text-[#91A5BA]">
                 Operator
               </p>
 
-              <p className="mt-1 text-sm text-[#19343B]">
+              <p className="mt-1 text-sm text-[#F0F6FF]">
                 {selectedFacility.operator || 'Not recorded'}
               </p>
             </div>
@@ -1040,17 +1137,29 @@ const EmergencyServices: React.FC = () => {
               href={`https://www.google.com/maps/dir/?api=1&destination=${selectedFacility.latitude},${selectedFacility.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D8E4EC] px-4 py-3 text-xs font-bold text-[#087F83]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#30475D] px-4 py-3 text-xs font-bold text-[#43D6C1]"
             >
               <Navigation size={15} />
               Get Directions
             </a>
 
+            {selectedFacility.website && (
+              <a
+                href={selectedFacility.website.startsWith('http') ? selectedFacility.website : `https://${selectedFacility.website}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#30475D] px-4 py-3 text-xs font-bold text-[#43D6C1]"
+              >
+                Official Website
+                <ExternalLink size={14} />
+              </a>
+            )}
+
             <a
               href={`https://www.openstreetmap.org/${selectedFacility.osmType}/${selectedFacility.osmId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D8E4EC] px-4 py-3 text-xs font-bold text-[#087F83]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#30475D] px-4 py-3 text-xs font-bold text-[#43D6C1]"
             >
               View OSM Record
               <ExternalLink size={14} />
@@ -1063,19 +1172,19 @@ const EmergencyServices: React.FC = () => {
           FACILITY DIRECTORY
           ============================================== */}
 
-      <section className="rounded-2xl border border-[#D8E4EC] bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-[#30475D] bg-[#14263A] p-5 shadow-sm">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#19343B]">
+            <h2 className="text-lg font-bold text-[#F0F6FF]">
               Emergency Facility Directory
             </h2>
 
-            <p className="mt-1 text-xs text-[#718691]">
+            <p className="mt-1 text-xs text-[#AFC2D6]">
               Facilities ordered by distance from {location.name}
             </p>
           </div>
 
-          <span className="rounded-lg bg-[#E9F6F4] px-3 py-2 text-xs font-semibold text-[#087F83]">
+          <span className="rounded-lg bg-[#123A3D] px-3 py-2 text-xs font-semibold text-[#43D6C1]">
             {filteredFacilities.length} facilities
           </span>
         </div>
@@ -1083,12 +1192,12 @@ const EmergencyServices: React.FC = () => {
         {loading ? (
           <div className="flex min-h-[180px] items-center justify-center">
             <RefreshCw
-              className="animate-spin text-[#087F83]"
+              className="animate-spin text-[#43D6C1]"
               size={26}
             />
           </div>
         ) : error && facilities.length === 0 ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-5">
+          <div className="rounded-xl border border-red-900/60 bg-[#301E2A] p-5">
             <div className="flex items-center gap-3">
               <AlertCircle
                 className="shrink-0 text-red-600"
@@ -1096,11 +1205,11 @@ const EmergencyServices: React.FC = () => {
               />
 
               <div>
-                <h3 className="text-sm font-bold text-red-800">
+                <h3 className="text-sm font-bold text-red-200">
                   Facility directory unavailable
                 </h3>
 
-                <p className="mt-1 text-xs leading-5 text-red-700">
+                <p className="mt-1 text-xs leading-5 text-red-300">
                   {error}
                 </p>
               </div>
@@ -1116,19 +1225,19 @@ const EmergencyServices: React.FC = () => {
             </button>
           </div>
         ) : filteredFacilities.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#D8E4EC] bg-[#F7FAFC] p-8 text-center">
+          <div className="rounded-xl border border-dashed border-[#30475D] bg-[#102337] p-8 text-center">
             <Building2
               size={27}
-              className="mx-auto text-[#82969A]"
+              className="mx-auto text-[#91A5BA]"
             />
 
-            <h3 className="mt-3 text-sm font-bold text-[#19343B]">
+            <h3 className="mt-3 text-sm font-bold text-[#F0F6FF]">
               No matching facilities found
             </h3>
 
-            <p className="mt-2 text-xs text-[#718691]">
-              No matching named facilities were returned
-              for this location and category.
+            <p className="mt-2 text-xs text-[#AFC2D6]">
+              No named facilities were returned by OpenStreetMap
+              for this location and selected category.
             </p>
           </div>
         ) : (
@@ -1146,8 +1255,8 @@ const EmergencyServices: React.FC = () => {
                 }}
                 className={`min-w-0 rounded-xl border p-5 text-left transition ${
                   selectedFacility?.id === facility.id
-                    ? 'border-[#087F83] bg-[#E9F6F4]'
-                    : 'border-[#E3EAF0] bg-white hover:border-[#A6D5CE] hover:bg-[#F7FAFC]'
+                    ? 'border-[#43D6C1] bg-[#123A3D]'
+                    : 'border-[#30475D] bg-[#14263A] hover:border-[#43D6C1] hover:bg-[#102337]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -1155,7 +1264,7 @@ const EmergencyServices: React.FC = () => {
                     <div
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
                       style={{
-                        background: '#E9F6F4',
+                        background: '#123A3D',
                         color: getFacilityColor(facility.type),
                       }}
                     >
@@ -1163,37 +1272,37 @@ const EmergencyServices: React.FC = () => {
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="break-words text-sm font-bold text-[#19343B]">
+                      <h3 className="break-words text-sm font-bold text-[#F0F6FF]">
                         {facility.name}
                       </h3>
 
-                      <span className="mt-1 inline-block text-[10px] font-semibold text-[#087F83]">
+                      <span className="mt-1 inline-block text-[10px] font-semibold text-[#43D6C1]">
                         {facility.type}
                       </span>
                     </div>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-[#19343B]">
+                    <p className="text-sm font-bold text-[#F0F6FF]">
                       {facility.distance.toFixed(1)} km
                     </p>
 
-                    <p className="text-[10px] text-[#82969A]">
+                    <p className="text-[10px] text-[#91A5BA]">
                       away
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-4 line-clamp-2 text-xs leading-5 text-[#647B89]">
+                <p className="mt-4 line-clamp-2 text-xs leading-5 text-[#B7C6D7]">
                   {facility.address}
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7EEF3] pt-3">
-                  <span className="text-[10px] text-[#82969A]">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#30475D] pt-3">
+                  <span className="text-[10px] text-[#91A5BA]">
                     OSM {facility.osmType} · {facility.osmId}
                   </span>
 
-                  <span className="text-[10px] font-semibold text-[#087F83]">
+                  <span className="text-[10px] font-semibold text-[#43D6C1]">
                     View Details →
                   </span>
                 </div>
@@ -1203,21 +1312,17 @@ const EmergencyServices: React.FC = () => {
         )}
       </section>
 
-      {/* ==============================================
-          DATA SOURCE
-          ============================================== */}
-
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8E4EC] py-4">
-        <div className="flex items-center gap-2 text-xs text-[#718691]">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#30475D] py-4">
+        <div className="flex items-center gap-2 text-xs text-[#AFC2D6]">
           <CheckCircle2
             size={14}
-            className="text-[#087F83]"
+            className="text-[#43D6C1]"
           />
 
           OpenStreetMap community data
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#82969A]">
+        <div className="flex items-center gap-2 text-xs text-[#91A5BA]">
           <Clock size={13} />
 
           Last retrieved: {formatDate(lastUpdated)}

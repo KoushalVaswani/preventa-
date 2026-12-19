@@ -1,0 +1,13 @@
+
+{
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.host": "127.0.0.1",
+  "liveServer.settings.root": "/client",
+  "liveServer.settings.file": "index.html",
+  "liveServer.settings.NoBrowser": false,
+  "liveServer.settings.proxy": {
+    "enable": true,
+    "baseUri": "/",
+    "proxyUri": "http://127.0.0.1:5173/"
+  }
+}
