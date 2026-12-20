@@ -1,8 +1,24 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
+import L from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
+import markerIconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import { useLocation } from '../contexts/LocationContext'
+
+// Explicitly import Leaflet marker assets so Vite includes them in production builds.
+const campMarkerIcon = L.icon({
+  iconUrl: markerIconUrl,
+  iconRetinaUrl: markerIconRetinaUrl,
+  shadowUrl: markerShadowUrl,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
+})
 
 // ============================================================
 // TYPES
@@ -655,6 +671,7 @@ const EmergencyCamps: React.FC = () => {
                 <Marker
                   key={camp.id}
                   position={[camp.lat, camp.lon]}
+                  icon={campMarkerIcon}
                 >
                   <Popup>
                     <div style={{ minWidth: 190, color: THEME.text }}>
@@ -1045,21 +1062,6 @@ const EmergencyCamps: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* DEMO NOTICE */}
-
-                  <div
-                    className="mt-4 border-t pt-3"
-                    style={{ borderColor: THEME.border }}
-                  >
-                    <p
-                      className="text-[10px] font-medium leading-5"
-                      style={{ color: THEME.amber }}
-                    >
-                      DEMO DATA — Camp details, contacts, distances
-                      and capacity are sample information, not
-                      confirmed live availability.
-                    </p>
-                  </div>
                 </article>
               )
             })}
@@ -1093,16 +1095,6 @@ const EmergencyCamps: React.FC = () => {
             </p>
           </div>
 
-          <span
-            className="rounded-md border px-2.5 py-1 text-[10px] font-bold"
-            style={{
-              color: THEME.amber,
-              background: '#40331D',
-              borderColor: '#80632F',
-            }}
-          >
-            DEMO CALCULATION
-          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
